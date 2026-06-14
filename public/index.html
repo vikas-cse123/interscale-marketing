@@ -444,7 +444,7 @@ function updateGalleryGrid(){
   wireGalleryBookmarks();
   wireGalleryPins();
 }
-function galleryCard(e){
+function galleryCard(e, opts={}){
   const color=colorFor(e.tag);
   const bm=isBookmarked(e._id);
   const pinned=!!e.pinned;
@@ -459,7 +459,7 @@ function galleryCard(e){
     <div class="gc-footer">
       <div class="gc-author"><div class="avatar">${e.createdBy?.avatarUrl?`<img src="${esc(e.createdBy.avatarUrl)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:initials(e.createdBy?.name||'U')}</div><span>${esc(e.createdBy?.name||'System')}</span></div>
       <div style="display:flex;gap:6px">
-        <button class="bm-btn ${pinned?'active':''}" data-pin="${e._id}" title="${pinned?'Unpin':'Pin note'}">${pinIcon}</button>
+        ${opts.hidePin?'':`<button class="bm-btn ${pinned?'active':''}" data-pin="${e._id}" title="${pinned?'Unpin':'Pin note'}">${pinIcon}</button>`}
         <button class="bm-btn ${bm?'active':''}" data-bm="${e._id}" title="${bm?'Remove bookmark':'Bookmark'}">${bmIcon}</button>
       </div>
     </div>
@@ -601,10 +601,9 @@ function renderBookmarks(){
   const arr=state.entries.filter(e=>ids.includes(String(e._id)));
   $('#page').innerHTML=`
     <div class="ng-hero"><h1>Bookmarks</h1><p>${arr.length} saved note${arr.length!==1?'s':''}</p></div>
-    <div class="gallery-grid">${arr.length?arr.map(galleryCard).join(''):'<div class="empty-state" style="grid-column:1/-1">No bookmarks yet. Click the bookmark icon on any note card.</div>'}</div>`;
+    <div class="gallery-grid">${arr.length?arr.map(e=>galleryCard(e,{hidePin:true})).join(''):'<div class="empty-state" style="grid-column:1/-1">No bookmarks yet. Click the bookmark icon on any note card.</div>'}</div>`;
   $$('.gallery-card').forEach(c=>c.onclick=e=>{ if(e.target.closest('[data-bm]')||e.target.closest('[data-pin]')) return; openNoteFs(c.dataset.id); });
   wireGalleryBookmarks();
-  wireGalleryPins();
 }
 
 /* ─── DRAFTS VIEW (private to creator) ─── */
