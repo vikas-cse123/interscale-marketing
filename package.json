@@ -1,0 +1,35 @@
+{
+  "name": "paid-ads-field-manual",
+  "version": "1.0.0",
+  "description": "Interscale Marketing internal handbook web app with auth, roles, notes, rich editor, images, and JSON backup.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "express",
+    "mongodb",
+    "mongoose",
+    "handbook",
+    "notes",
+    "auth"
+  ],
+  "author": "Interscale Marketing",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "mongoose": "^9.0.1",
+    "nodemailer": "^8.0.11"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

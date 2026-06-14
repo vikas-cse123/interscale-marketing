@@ -1,0 +1,1026 @@
+/**
+ * Interscale Marketing Playbook — backend
+ * Express + Mongoose + GridFS + cookie sessions + RBAC
+ *
+ * Required existing deps: express, mongoose, cors, dotenv
+ * Node 18+ recommended because Google OAuth callback uses global fetch.
+ */
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const path = require('path');
+const fs = require('fs/promises');
+const crypto = require('crypto');
+const nodemailer = require('nodemailer');
+require('dotenv').config();
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const MONGODB_URI = process.env.MONGODB_URI;
+const SESSION_SECRET = process.env.SESSION_SECRET || process.env.COOKIE_SECRET || 'dev-change-this-session-secret';
+const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL || `http://localhost:${PORT}`;
+const SESSION_COOKIE = 'im_session';
+const OAUTH_STATE_COOKIE = 'im_oauth_state';
+const SESSION_DAYS = Number(process.env.SESSION_DAYS || 7);
+const OTP_MINUTES = Number(process.env.OTP_MINUTES || 10);
+const JSON_BACKUP_PATH = path.join(__dirname, 'data', 'entries.json');
+const NODE_ENV = process.env.NODE_ENV || 'development';
+const SMTP_USER = process.env.SMTP_USER || process.env.GMAIL_USER || process.env.EMAIL_USER || process.env.MAIL_USER || '';
+const SMTP_PASS = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || process.env.GMAIL_PASS || process.env.EMAIL_PASS || process.env.MAIL_PASS || '';
+const SMTP_HOST = process.env.SMTP_HOST || (SMTP_USER ? 'smtp.gmail.com' : '');
+const SMTP_PORT = Number(process.env.SMTP_PORT || 587);
+const SMTP_SECURE = String(process.env.SMTP_SECURE || '').toLowerCase() === 'true';
+const EMAIL_FROM = process.env.EMAIL_FROM || process.env.SMTP_FROM || (SMTP_USER ? `Interscale Playbook <${SMTP_USER}>` : 'Interscale Playbook <no-reply@interscale.local>');
+
+if (!MONGODB_URI) {
+  console.error('\n  Missing MONGODB_URI.');
+  console.error('  Add MONGODB_URI to your .env file.\n');
+  process.exit(1);
+}
+
+app.use(cors({ origin: true, credentials: true }));
+app.use(express.json({ limit: '24mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+// ---------- General helpers ----------
+function nowPlusMs(ms) { return new Date(Date.now() + ms); }
+function normalizeEmail(value) { return String(value || '').trim().toLowerCase(); }
+function normalizeName(value) { return String(value || '').trim().replace(/\s+/g, ' '); }
+function normalizeCategoryName(value) { return String(value || '').trim().replace(/\s+/g, ' '); }
+function escapeRegExp(value) { return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function sha256(value) { return crypto.createHash('sha256').update(String(value)).digest('hex'); }
+function safeCompare(a, b) {
+  const aa = Buffer.from(String(a));
+  const bb = Buffer.from(String(b));
+  return aa.length === bb.length && crypto.timingSafeEqual(aa, bb);
+}
+function signValue(value) {
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(String(value)).digest('base64url');
+  return `${value}.${sig}`;
+}
+function unsignValue(signed) {
+  const raw = String(signed || '');
+  const idx = raw.lastIndexOf('.');
+  if (idx === -1) return null;
+  const value = raw.slice(0, idx);
+  const sig = raw.slice(idx + 1);
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(value).digest('base64url');
+  return safeCompare(sig, expected) ? value : null;
+}
+function parseCookies(req) {
+  return Object.fromEntries(String(req.headers.cookie || '').split(';').filter(Boolean).map((part) => {
+    const idx = part.indexOf('=');
+    const key = decodeURIComponent(part.slice(0, idx).trim());
+    const val = decodeURIComponent(part.slice(idx + 1).trim());
+    return [key, val];
+  }));
+}
+function setSignedCookie(res, name, value, options = {}) {
+  res.cookie(name, signValue(value), {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: NODE_ENV === 'production',
+    path: '/',
+    ...options,
+  });
+}
+function clearCookie(res, name) {
+  res.clearCookie(name, { path: '/', sameSite: 'lax', secure: NODE_ENV === 'production' });
+}
+function publicUser(user) {
+  if (!user) return null;
+  const u = typeof user.toObject === 'function' ? user.toObject() : user;
+  return {
+    _id: String(u._id),
+    name: u.name,
+    email: u.email,
+    role: u.role,
+    emailVerified: !!u.emailVerified,
+    avatarUrl: u.avatarUrl || '',
+    bio: u.bio || '',
+    bookmarks: (u.bookmarks || []).map(String),
+    authProviders: u.authProviders || [],
+    disabled: !!u.disabled,
+    createdAt: u.createdAt,
+    updatedAt: u.updatedAt,
+    lastLoginAt: u.lastLoginAt,
+  };
+}
+
+const CATEGORY_COLORS = ['#3B6FE0', '#E0922F', '#1FA855', '#7C5CE0', '#0E9384', '#D6477B', '#64748B', '#C2772A', '#2563EB', '#9333EA'];
+function categoryColorByName(name) {
+  const text = String(name || 'Category');
+  let hash = 0;
+  for (let i = 0; i < text.length; i += 1) hash = ((hash << 5) - hash) + text.charCodeAt(i);
+  return CATEGORY_COLORS[Math.abs(hash) % CATEGORY_COLORS.length];
+}
+
+// This is intentionally dependency-free. For production-grade sanitizing, use a maintained HTML sanitizer.
+function stripDangerousHtml(value) {
+  return String(value || '')
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+    .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, '')
+    .replace(/<object[\s\S]*?>[\s\S]*?<\/object>/gi, '')
+    .replace(/<embed[\s\S]*?>[\s\S]*?<\/embed>/gi, '')
+    .replace(/\s+on\w+\s*=\s*"[^"]*"/gi, '')
+    .replace(/\s+on\w+\s*=\s*'[^']*'/gi, '')
+    .replace(/\s+on\w+\s*=\s*[^\s>]+/gi, '')
+    .replace(/javascript:/gi, '');
+}
+function plainTextFromHtml(html) {
+  return String(html || '')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// ---------- Schemas ----------
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true, maxlength: 100, unique: true, index: true },
+  email: { type: String, required: true, trim: true, lowercase: true, unique: true, index: true },
+  passwordHash: { type: String, default: '' },
+  emailVerified: { type: Boolean, default: false },
+  role: { type: String, enum: ['user', 'admin'], default: 'user', index: true },
+  googleId: { type: String, default: '', index: true },
+  avatarUrl: { type: String, default: '' },
+  bio: { type: String, default: '', maxlength: 400 },
+  bookmarks: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Entry' }],
+  authProviders: { type: [String], default: ['password'] },
+  disabled: { type: Boolean, default: false, index: true },
+  lastLoginAt: { type: Date, default: null },
+}, { timestamps: true });
+
+const sessionSchema = new mongoose.Schema({
+  tokenHash: { type: String, required: true, unique: true, index: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  expiresAt: { type: Date, required: true, index: { expires: 0 } },
+}, { timestamps: true });
+
+const otpSchema = new mongoose.Schema({
+  email: { type: String, required: true, lowercase: true, trim: true, index: true },
+  otpHash: { type: String, required: true },
+  expiresAt: { type: Date, required: true, index: { expires: 0 } },
+  attempts: { type: Number, default: 0 },
+  purpose: { type: String, default: 'verify-email' },
+}, { timestamps: true });
+
+const categorySchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true, unique: true, maxlength: 40 },
+  color: { type: String, default: '#0E8C7E' },
+}, { timestamps: true });
+
+const entrySchema = new mongoose.Schema({
+  title: { type: String, required: true, trim: true, maxlength: 160 },
+  tag: { type: String, default: 'Meta', trim: true },
+  description: { type: String, default: '' },
+  status: { type: String, enum: ['draft', 'published'], default: 'published', index: true },
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
+  publishedAt: { type: Date, default: null },
+  draft: { type: Boolean, default: false },
+  pinned: { type: Boolean, default: false, index: true },
+  pinnedAt: { type: Date, default: null },
+
+  // Legacy fields kept only so older data does not break.
+  symptom: { type: String, default: '' },
+  confirm: { type: String, default: '' },
+  rootCause: { type: String, default: '' },
+  fix: { type: String, default: '' },
+  verify: { type: String, default: '' },
+  prevent: { type: String, default: '' },
+  imageId: { type: String, default: null },
+  imageName: { type: String, default: '' },
+}, { timestamps: true });
+
+const User = mongoose.model('User', userSchema);
+const Session = mongoose.model('Session', sessionSchema);
+const Otp = mongoose.model('Otp', otpSchema);
+const Category = mongoose.model('Category', categorySchema);
+const Entry = mongoose.model('Entry', entrySchema);
+
+const { GridFSBucket, ObjectId } = mongoose.mongo;
+let bucket;
+
+// ---------- Password + OTP ----------
+function hashPassword(password) {
+  return new Promise((resolve, reject) => {
+    const salt = crypto.randomBytes(16).toString('hex');
+    crypto.scrypt(String(password), salt, 64, (err, derivedKey) => {
+      if (err) return reject(err);
+      resolve(`scrypt:${salt}:${derivedKey.toString('hex')}`);
+    });
+  });
+}
+function verifyPassword(password, stored) {
+  return new Promise((resolve, reject) => {
+    const [type, salt, key] = String(stored || '').split(':');
+    if (type !== 'scrypt' || !salt || !key) return resolve(false);
+    crypto.scrypt(String(password), salt, 64, (err, derivedKey) => {
+      if (err) return reject(err);
+      resolve(safeCompare(derivedKey.toString('hex'), key));
+    });
+  });
+}
+function generateOtp() {
+  return String(crypto.randomInt(100000, 1000000));
+}
+async function createAndSendOtp(email) {
+  const otp = generateOtp();
+  await Otp.deleteMany({ email, purpose: 'verify-email' });
+  await Otp.create({
+    email,
+    otpHash: sha256(`${email}:${otp}:${SESSION_SECRET}`),
+    expiresAt: nowPlusMs(OTP_MINUTES * 60 * 1000),
+    purpose: 'verify-email',
+  });
+  await sendOtpEmail(email, otp);
+}
+async function sendOtpEmail(email, otp, purposeLabel = 'Verification') {
+  const subject = `Your Interscale Playbook OTP — ${purposeLabel}`;
+  const text = `Your ${purposeLabel} OTP is ${otp}. It expires in ${OTP_MINUTES} minutes.`;
+  const html = `<div style="font-family:Arial,sans-serif;line-height:1.5;color:#172033"><h2 style="margin:0 0 12px">${purposeLabel}</h2><p>Your Interscale Playbook OTP is:</p><p style="font-size:28px;font-weight:800;letter-spacing:4px;margin:16px 0">${otp}</p><p>This code expires in ${OTP_MINUTES} minutes.</p></div>`;
+
+  if (process.env.EMAIL_WEBHOOK_URL) {
+    const response = await fetch(process.env.EMAIL_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to: email, subject, text, html, otp }),
+    });
+    if (!response.ok) throw new Error(`OTP email webhook failed with ${response.status}`);
+    return;
+  }
+
+  if (SMTP_HOST && SMTP_USER && SMTP_PASS) {
+    const transporter = nodemailer.createTransport({
+      host: SMTP_HOST,
+      port: SMTP_PORT,
+      secure: SMTP_SECURE,
+      auth: { user: SMTP_USER, pass: SMTP_PASS },
+    });
+    await transporter.sendMail({ from: EMAIL_FROM, to: email, subject, text, html });
+    return;
+  }
+
+  console.log(`\n  OTP for ${email}: ${otp}\n  Add SMTP_USER and SMTP_PASS, or GMAIL_USER and GMAIL_APP_PASSWORD, to send this by Gmail.\n`);
+}
+
+// ---------- Auth middleware ----------
+async function createSession(res, userId) {
+  const token = crypto.randomBytes(32).toString('hex');
+  const expiresAt = nowPlusMs(SESSION_DAYS * 24 * 60 * 60 * 1000);
+  await Session.create({ tokenHash: sha256(token), userId, expiresAt });
+  setSignedCookie(res, SESSION_COOKIE, token, { maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000 });
+}
+async function requireAuth(req, res, next) {
+  try {
+    const cookies = parseCookies(req);
+    const token = unsignValue(cookies[SESSION_COOKIE]);
+    if (!token) return res.status(401).json({ error: 'Please sign in first' });
+
+    const session = await Session.findOne({ tokenHash: sha256(token), expiresAt: { $gt: new Date() } });
+    if (!session) return res.status(401).json({ error: 'Session expired. Please sign in again' });
+
+    const user = await User.findById(session.userId);
+    if (!user || user.disabled) return res.status(401).json({ error: 'Account is not active' });
+
+    req.sessionToken = token;
+    req.session = session;
+    req.user = user;
+    next();
+  } catch (e) {
+    res.status(401).json({ error: 'Authentication failed' });
+  }
+}
+function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) return res.status(403).json({ error: 'You do not have permission for this action' });
+    next();
+  };
+}
+function canEditEntry(user, entry) {
+  if (!user || !entry) return false;
+  if (user.role === 'admin') return true;
+  const authorId = entry.createdBy?._id ? String(entry.createdBy._id) : String(entry.createdBy || '');
+  return authorId === String(user._id);
+}
+function canDeleteEntry(user, entry) {
+  if (!user || !entry) return false;
+  if (user.role === 'admin') return true;
+  const authorId = entry.createdBy?._id ? String(entry.createdBy._id) : String(entry.createdBy || '');
+  return authorId === String(user._id);
+}
+
+// ---------- Entry serialization + JSON backup ----------
+function legacyDescription(entry) {
+  const e = typeof entry.toObject === 'function' ? entry.toObject() : entry;
+  if (e.description) return e.description;
+  const sections = [
+    ['Symptom', e.symptom],
+    ['Confirm', e.confirm],
+    ['Root cause', e.rootCause],
+    ['Fix', e.fix],
+    ['Verify', e.verify],
+    ['Prevent', e.prevent],
+  ].filter(([, value]) => String(value || '').trim());
+  return sections.map(([heading, value]) => `<h2>${heading}</h2><p>${String(value).replace(/\n/g, '<br>')}</p>`).join('');
+}
+function serializeEntry(entry, user = null) {
+  const e = typeof entry.toObject === 'function' ? entry.toObject() : entry;
+  const author = e.createdBy && typeof e.createdBy === 'object' ? publicUser(e.createdBy) : null;
+  const description = legacyDescription(e);
+  return {
+    _id: String(e._id),
+    title: e.title,
+    tag: e.tag || 'General',
+    description,
+    descriptionText: plainTextFromHtml(description),
+    status: e.status || (e.draft ? 'draft' : 'published'),
+    draft: e.status === 'draft' || !!e.draft,
+    createdBy: author || (e.createdBy ? { _id: String(e.createdBy), name: 'User', email: '', role: 'user' } : null),
+    canEdit: user ? canEditEntry(user, e) : false,
+    canDelete: user ? canDeleteEntry(user, e) : false,
+    pinned: !!e.pinned,
+    pinnedAt: e.pinnedAt,
+    createdAt: e.createdAt,
+    updatedAt: e.updatedAt,
+    publishedAt: e.publishedAt,
+  };
+}
+function imageIdsFromHtml(html) {
+  const ids = new Set();
+  for (const match of String(html || '').matchAll(/\/api\/images\/([a-f0-9]{24})/gi)) {
+    if (ObjectId.isValid(match[1])) ids.add(match[1]);
+  }
+  return [...ids];
+}
+function imageIdsFromEntry(entry) {
+  const e = typeof entry.toObject === 'function' ? entry.toObject() : entry;
+  const ids = new Set(imageIdsFromHtml(legacyDescription(e)));
+  if (e.imageId && ObjectId.isValid(e.imageId)) ids.add(String(e.imageId));
+  return [...ids];
+}
+async function deleteImagesByIds(ids) {
+  if (!bucket || !Array.isArray(ids)) return;
+  for (const id of [...new Set(ids)]) {
+    if (!ObjectId.isValid(id)) continue;
+    try { await bucket.delete(new ObjectId(id)); } catch (e) { /* file already deleted */ }
+  }
+}
+async function syncEntriesJsonFile() {
+  const entries = await Entry.find().sort({ updatedAt: -1 }).populate('createdBy', 'name email role avatarUrl').lean();
+  const serialised = entries.map((entry) => serializeEntry(entry));
+  await fs.mkdir(path.dirname(JSON_BACKUP_PATH), { recursive: true });
+  await fs.writeFile(JSON_BACKUP_PATH, JSON.stringify(serialised, null, 2), 'utf8');
+}
+
+// ---------- Auth routes ----------
+app.post('/api/auth/signup', async (req, res) => {
+  try {
+    const name = normalizeName(req.body.name);
+    const email = normalizeEmail(req.body.email);
+    const password = String(req.body.password || '');
+    if (!name || name.length < 2) return res.status(400).json({ error: 'Name is required' });
+    if (!/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ error: 'Valid email is required' });
+    if (password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+
+    const nameConflict = await User.findOne({ name: new RegExp(`^${escapeRegExp(name)}$`, 'i') });
+    if (nameConflict) return res.status(409).json({ error: 'This name is already taken. Please choose a different name.' });
+
+    let user = await User.findOne({ email });
+    if (user && user.emailVerified) return res.status(409).json({ error: 'This email is already registered. Please sign in.' });
+    if (!user) {
+      user = await User.create({ name, email, passwordHash: await hashPassword(password), role: 'user', emailVerified: false, authProviders: ['password'] });
+    } else {
+      user.name = name;
+      user.passwordHash = await hashPassword(password);
+      if (!user.authProviders.includes('password')) user.authProviders.push('password');
+      await user.save();
+    }
+
+    await createAndSendOtp(email);
+    res.status(201).json({ message: 'Account created. Verify your email with OTP.', email });
+  } catch (e) {
+    console.error('Signup OTP email error:', e.message);
+    res.status(400).json({ error: 'Could not create account' });
+  }
+});
+
+app.post('/api/auth/verify-otp', async (req, res) => {
+  try {
+    const email = normalizeEmail(req.body.email);
+    const otp = String(req.body.otp || '').trim();
+    const record = await Otp.findOne({ email, purpose: 'verify-email', expiresAt: { $gt: new Date() } }).sort({ createdAt: -1 });
+    if (!record) return res.status(400).json({ error: 'OTP expired. Please request a new OTP.' });
+    if (record.attempts >= 5) return res.status(429).json({ error: 'Too many wrong attempts. Request a new OTP.' });
+
+    const expected = sha256(`${email}:${otp}:${SESSION_SECRET}`);
+    if (!safeCompare(expected, record.otpHash)) {
+      record.attempts += 1;
+      await record.save();
+      return res.status(400).json({ error: 'Invalid OTP' });
+    }
+
+    const user = await User.findOneAndUpdate({ email }, { emailVerified: true, disabled: false, lastLoginAt: new Date() }, { new: true });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    await Otp.deleteMany({ email, purpose: 'verify-email' });
+    await createSession(res, user._id);
+    res.json({ user: publicUser(user) });
+  } catch (e) {
+    res.status(400).json({ error: 'Could not verify OTP' });
+  }
+});
+
+app.post('/api/auth/resend-otp', async (req, res) => {
+  try {
+    const email = normalizeEmail(req.body.email);
+    const user = await User.findOne({ email });
+    if (!user) return res.status(404).json({ error: 'No account found for this email' });
+    if (user.emailVerified) return res.status(400).json({ error: 'Email is already verified' });
+    await createAndSendOtp(email);
+    res.json({ message: 'OTP sent again' });
+  } catch (e) {
+    console.error('Resend OTP email error:', e.message);
+    res.status(400).json({ error: 'Could not resend OTP' });
+  }
+});
+
+app.post('/api/auth/signin', async (req, res) => {
+  try {
+    const email = normalizeEmail(req.body.email);
+    const password = String(req.body.password || '');
+    const user = await User.findOne({ email });
+    if (!user || user.disabled) return res.status(401).json({ error: 'Invalid email or password' });
+    if (!user.passwordHash) return res.status(400).json({ error: 'This account uses Google sign-in. Continue with Google.' });
+    const ok = await verifyPassword(password, user.passwordHash);
+    if (!ok) return res.status(401).json({ error: 'Invalid email or password' });
+    if (!user.emailVerified) {
+      await createAndSendOtp(email);
+      return res.status(403).json({ error: 'Please verify your email first', email });
+    }
+    user.lastLoginAt = new Date();
+    await user.save();
+    await createSession(res, user._id);
+    res.json({ user: publicUser(user) });
+  } catch (e) {
+    res.status(400).json({ error: 'Could not sign in' });
+  }
+});
+
+app.post('/api/auth/logout', requireAuth, async (req, res) => {
+  await Session.deleteOne({ _id: req.session._id });
+  clearCookie(res, SESSION_COOKIE);
+  res.json({ ok: true });
+});
+
+app.get('/api/auth/me', async (req, res) => {
+  try {
+    const cookies = parseCookies(req);
+    const token = unsignValue(cookies[SESSION_COOKIE]);
+    if (!token) return res.json({ user: null });
+    const session = await Session.findOne({ tokenHash: sha256(token), expiresAt: { $gt: new Date() } });
+    if (!session) return res.json({ user: null });
+    const user = await User.findById(session.userId);
+    if (!user || user.disabled) return res.json({ user: null });
+    res.json({ user: publicUser(user) });
+  } catch (e) {
+    res.json({ user: null });
+  }
+});
+
+app.get('/api/auth/google/start', (req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${PUBLIC_BASE_URL}/api/auth/google/callback`;
+  if (!clientId) return res.status(500).send('GOOGLE_CLIENT_ID is missing in .env');
+  const state = crypto.randomBytes(24).toString('hex');
+  setSignedCookie(res, OAUTH_STATE_COOKIE, state, { maxAge: 10 * 60 * 1000 });
+  const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+  url.searchParams.set('client_id', clientId);
+  url.searchParams.set('redirect_uri', redirectUri);
+  url.searchParams.set('response_type', 'code');
+  url.searchParams.set('scope', 'openid email profile');
+  url.searchParams.set('state', state);
+  url.searchParams.set('prompt', 'select_account');
+  res.redirect(url.toString());
+});
+
+app.get('/api/auth/google/callback', async (req, res) => {
+  try {
+    const cookies = parseCookies(req);
+    const expectedState = unsignValue(cookies[OAUTH_STATE_COOKIE]);
+    clearCookie(res, OAUTH_STATE_COOKIE);
+    if (!expectedState || expectedState !== req.query.state) return res.status(400).send('Invalid OAuth state');
+    if (!req.query.code) return res.status(400).send('Missing Google authorization code');
+
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${PUBLIC_BASE_URL}/api/auth/google/callback`;
+    if (!clientId || !clientSecret) return res.status(500).send('Google OAuth env variables are missing');
+
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ code: String(req.query.code), client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, grant_type: 'authorization_code' }),
+    });
+    if (!tokenRes.ok) throw new Error('Token exchange failed');
+    const tokens = await tokenRes.json();
+
+    const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${tokens.access_token}` } });
+    if (!userInfoRes.ok) throw new Error('Could not load Google profile');
+    const profile = await userInfoRes.json();
+    const email = normalizeEmail(profile.email);
+    if (!email) return res.status(400).send('Google profile did not include an email');
+
+    let user = await User.findOne({ $or: [{ googleId: String(profile.sub || '') }, { email }] });
+    if (!user) {
+      user = await User.create({
+        name: normalizeName(profile.name) || email.split('@')[0],
+        email,
+        googleId: String(profile.sub || ''),
+        avatarUrl: profile.picture || '',
+        emailVerified: true,
+        role: 'user',
+        authProviders: ['google'],
+        lastLoginAt: new Date(),
+      });
+    } else {
+      user.googleId = user.googleId || String(profile.sub || '');
+      user.avatarUrl = profile.picture || user.avatarUrl;
+      user.emailVerified = true;
+      user.lastLoginAt = new Date();
+      if (!user.authProviders.includes('google')) user.authProviders.push('google');
+      await user.save();
+    }
+    await createSession(res, user._id);
+    res.redirect('/');
+  } catch (e) {
+    console.error('Google OAuth error:', e.message);
+    res.status(400).send('Google sign-in failed');
+  }
+});
+
+// ---------- Forgot password ----------
+app.post('/api/auth/forgot-password', async (req, res) => {
+  try {
+    const email = normalizeEmail(req.body.email);
+    if (!email) return res.status(400).json({ error: 'Email is required' });
+    const user = await User.findOne({ email });
+    // Always respond OK to prevent user enumeration
+    if (!user || !user.emailVerified) return res.json({ ok: true });
+    await Otp.deleteMany({ email, purpose: 'reset-password' });
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    await Otp.create({ email, otpHash: sha256(otp), expiresAt: nowPlusMs(OTP_MINUTES * 60 * 1000), purpose: 'reset-password' });
+    await sendOtpEmail(email, otp, 'Password Reset');
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: 'Could not send reset email' });
+  }
+});
+
+app.post('/api/auth/reset-password', async (req, res) => {
+  try {
+    const email = normalizeEmail(req.body.email);
+    const otp = String(req.body.otp || '').trim();
+    const password = String(req.body.password || '');
+    if (!email || !otp || password.length < 8) return res.status(400).json({ error: 'Email, OTP, and new password (min 8 chars) are required' });
+    const record = await Otp.findOne({ email, purpose: 'reset-password', expiresAt: { $gt: new Date() } });
+    if (!record) return res.status(400).json({ error: 'OTP expired. Please request a new one.' });
+    record.attempts += 1;
+    if (record.attempts > 5) { await record.deleteOne(); return res.status(429).json({ error: 'Too many attempts. Request a new OTP.' }); }
+    if (!safeCompare(sha256(otp), record.otpHash)) { await record.save(); return res.status(400).json({ error: 'Incorrect OTP' }); }
+    const user = await User.findOne({ email });
+    if (!user) return res.status(400).json({ error: 'User not found' });
+    user.passwordHash = await hashPassword(password);
+    await user.save();
+    await record.deleteOne();
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: 'Could not reset password' });
+  }
+});
+
+// ---------- Profile routes ----------
+app.get('/api/profile', requireAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    res.json({ user: publicUser(user) });
+  } catch (e) {
+    res.status(500).json({ error: 'Could not load profile' });
+  }
+});
+
+app.put('/api/profile', requireAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    const bio = String(req.body.bio || '').trim().slice(0, 400);
+    if (req.body.name !== undefined) {
+      const newName = String(req.body.name).trim().slice(0, 100);
+      if (!newName) return res.status(400).json({ error: 'Name cannot be empty' });
+      if (newName !== user.name) {
+        const exists = await User.findOne({ name: newName, _id: { $ne: user._id } });
+        if (exists) return res.status(409).json({ error: 'That name is already taken' });
+        user.name = newName;
+      }
+    }
+    if (req.body.avatarUrl !== undefined) {
+      // Accept base64 image and store it as GridFS file
+      const data = String(req.body.avatarUrl || '');
+      if (data.startsWith('data:image/')) {
+        const match = /^data:(image\/.+?);base64,(.*)$/.exec(data);
+        if (match && bucket) {
+          const buffer = Buffer.from(match[2], 'base64');
+          if (buffer.length <= 4 * 1024 * 1024) {
+            const stream = bucket.openUploadStream('avatar-' + user._id, { metadata: { contentType: match[1] } });
+            await new Promise((resolve, reject) => { stream.on('finish', resolve); stream.on('error', reject); stream.end(buffer); });
+            user.avatarUrl = `/api/images/${stream.id}`;
+          }
+        }
+      }
+    }
+    user.bio = bio;
+    await user.save();
+    res.json({ user: publicUser(user) });
+  } catch (e) {
+    res.status(500).json({ error: 'Could not update profile' });
+  }
+});
+
+// ---------- Bookmark routes ----------
+app.post('/api/bookmarks/:id', requireAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    const entryId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(entryId)) return res.status(400).json({ error: 'Invalid entry id' });
+    const idx = user.bookmarks.findIndex(b => String(b) === entryId);
+    if (idx === -1) user.bookmarks.push(entryId);
+    else user.bookmarks.splice(idx, 1);
+    await user.save();
+    res.json({ bookmarks: user.bookmarks.map(String), bookmarked: idx === -1 });
+  } catch (e) {
+    res.status(500).json({ error: 'Could not toggle bookmark' });
+  }
+});
+
+app.get('/api/bookmarks', requireAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).populate('bookmarks');
+    const entries = (user.bookmarks || []).filter(Boolean);
+    res.json(entries.map(e => serializeEntry(e, req.user)));
+  } catch (e) {
+    res.status(500).json({ error: 'Could not load bookmarks' });
+  }
+});
+
+// ---------- Category routes ----------
+app.get('/api/categories', requireAuth, async (req, res) => {
+  try {
+    const categories = await Category.find().sort({ name: 1 });
+    res.json(categories);
+  } catch (e) {
+    res.status(500).json({ error: 'Could not load categories' });
+  }
+});
+
+app.post('/api/categories', requireAuth, async (req, res) => {
+  try {
+    const name = normalizeCategoryName(req.body.name);
+    if (!name) return res.status(400).json({ error: 'Category name is required' });
+    if (name.length > 40) return res.status(400).json({ error: 'Category name must be 40 characters or less' });
+    const existing = await Category.findOne({ name: new RegExp(`^${escapeRegExp(name)}$`, 'i') });
+    if (existing) return res.status(200).json(existing);
+    const color = /^#[0-9A-F]{6}$/i.test(req.body.color || '') ? req.body.color : categoryColorByName(name);
+    const category = await Category.create({ name, color });
+    res.status(201).json(category);
+  } catch (e) {
+    res.status(400).json({ error: 'Could not create category' });
+  }
+});
+
+// Returns distinct authors of published notes (for gallery filter)
+app.get('/api/authors', requireAuth, async (req, res) => {
+  try {
+    const entries = await Entry.find({ status: 'published' }).sort({ pinned: -1, pinnedAt: -1, updatedAt: -1 }).populate('createdBy', 'name _id').lean();
+    const seen = new Map();
+    entries.forEach(e => { if (e.createdBy) seen.set(String(e.createdBy._id), e.createdBy.name); });
+    res.json([...seen.entries()].map(([_id, name]) => ({ _id, name })));
+  } catch (e) {
+    res.status(500).json({ error: 'Could not load authors' });
+  }
+});
+
+// ---------- Entry routes ----------
+// Gallery: published notes only — drafts are private and never shown here.
+app.get('/api/entries', requireAuth, async (req, res) => {
+  try {
+    const entries = await Entry.find({ status: 'published' }).sort({ pinned: -1, pinnedAt: -1, updatedAt: -1 }).populate('createdBy', 'name email role avatarUrl');
+    res.json(entries.map((entry) => serializeEntry(entry, req.user)));
+  } catch (e) {
+    res.status(500).json({ error: 'Could not load notes' });
+  }
+});
+
+// Drafts: only the current user's own drafts — fully private to the creator.
+app.get('/api/drafts', requireAuth, async (req, res) => {
+  try {
+    const entries = await Entry.find({ status: 'draft', createdBy: req.user._id }).sort({ updatedAt: -1 }).populate('createdBy', 'name email role avatarUrl');
+    res.json(entries.map((entry) => serializeEntry(entry, req.user)));
+  } catch (e) {
+    res.status(500).json({ error: 'Could not load drafts' });
+  }
+});
+
+app.get('/api/entries/export/json', requireAuth, requireRole('admin'), async (req, res) => {
+  try {
+    await syncEntriesJsonFile();
+    res.download(JSON_BACKUP_PATH, 'entries.json');
+  } catch (e) {
+    res.status(500).json({ error: 'Could not export entries JSON' });
+  }
+});
+
+app.post('/api/entries', requireAuth, async (req, res) => {
+  try {
+    const title = normalizeName(req.body.title);
+    const tag = normalizeCategoryName(req.body.tag || 'General');
+    const description = stripDangerousHtml(req.body.description);
+    const status = req.body.status === 'draft' ? 'draft' : 'published';
+    if (!title) return res.status(400).json({ error: 'Title is required' });
+    if (!plainTextFromHtml(description) && !/<img\b/i.test(description)) return res.status(400).json({ error: 'Description is required' });
+
+    const existingCategory = await Category.findOne({ name: new RegExp(`^${escapeRegExp(tag)}$`, 'i') });
+    if (!existingCategory) await Category.create({ name: tag, color: categoryColorByName(tag) });
+
+    const entry = await Entry.create({
+      title,
+      tag,
+      description,
+      status,
+      draft: status === 'draft',
+      createdBy: req.user._id,
+      publishedAt: status === 'published' ? new Date() : null,
+    });
+    await syncEntriesJsonFile();
+    const full = await Entry.findById(entry._id).populate('createdBy', 'name email role avatarUrl');
+    res.status(201).json(serializeEntry(full, req.user));
+  } catch (e) {
+    res.status(400).json({ error: 'Could not create note' });
+  }
+});
+
+app.put('/api/entries/:id', requireAuth, async (req, res) => {
+  try {
+    const existing = await Entry.findById(req.params.id);
+    if (!existing) return res.status(404).json({ error: 'Note not found' });
+    if (!canEditEntry(req.user, existing)) return res.status(403).json({ error: 'You do not have permission to edit this note' });
+
+    const oldImageIds = imageIdsFromEntry(existing);
+    const title = normalizeName(req.body.title);
+    const tag = normalizeCategoryName(req.body.tag || existing.tag || 'General');
+    const description = stripDangerousHtml(req.body.description);
+    // Once published, can never revert to draft
+    const nextStatus = existing.status === 'published' ? 'published' : (req.body.status === 'draft' ? 'draft' : 'published');
+    if (!title) return res.status(400).json({ error: 'Title is required' });
+    if (!plainTextFromHtml(description) && !/<img\b/i.test(description)) return res.status(400).json({ error: 'Description is required' });
+
+    const existingCategory = await Category.findOne({ name: new RegExp(`^${escapeRegExp(tag)}$`, 'i') });
+    if (!existingCategory) await Category.create({ name: tag, color: categoryColorByName(tag) });
+
+    existing.title = title;
+    existing.tag = tag;
+    existing.description = description;
+    existing.status = nextStatus;
+    existing.draft = nextStatus === 'draft';
+    if (nextStatus === 'published' && !existing.publishedAt) existing.publishedAt = new Date();
+    await existing.save();
+
+    const newImageIds = imageIdsFromEntry(existing);
+    await deleteImagesByIds(oldImageIds.filter((id) => !newImageIds.includes(id)));
+    await syncEntriesJsonFile();
+    const full = await Entry.findById(existing._id).populate('createdBy', 'name email role avatarUrl');
+    res.json(serializeEntry(full, req.user));
+  } catch (e) {
+    res.status(400).json({ error: 'Could not update note' });
+  }
+});
+
+app.delete('/api/entries/:id', requireAuth, async (req, res) => {
+  try {
+    const entry = await Entry.findById(req.params.id);
+    if (!entry) return res.status(404).json({ error: 'Note not found' });
+    if (!canDeleteEntry(req.user, entry)) return res.status(403).json({ error: 'You do not have permission to delete this note' });
+    await Entry.findByIdAndDelete(req.params.id);
+    await deleteImagesByIds(imageIdsFromEntry(entry));
+    await syncEntriesJsonFile();
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(400).json({ error: 'Could not delete note' });
+  }
+});
+
+app.post('/api/entries/:id/pin', requireAuth, async (req, res) => {
+  try {
+    const entry = await Entry.findById(req.params.id);
+    if (!entry) return res.status(404).json({ error: 'Note not found' });
+    if (req.user.role !== 'admin' && String(entry.createdBy) !== String(req.user._id)) {
+      return res.status(403).json({ error: 'You cannot pin this note' });
+    }
+    entry.pinned = !entry.pinned;
+    entry.pinnedAt = entry.pinned ? new Date() : null;
+    await entry.save();
+    const full = await Entry.findById(entry._id).populate('createdBy', 'name email role avatarUrl');
+    res.json(serializeEntry(full, req.user));
+  } catch (e) {
+    res.status(500).json({ error: 'Could not toggle pin' });
+  }
+});
+
+// ---------- Image routes ----------
+app.post('/api/images', requireAuth, async (req, res) => {
+  try {
+    const { data, filename } = req.body;
+    const match = /^data:(image\/.+?);base64,(.*)$/.exec(data || '');
+    if (!match) return res.status(400).json({ error: 'Invalid image data' });
+    const contentType = match[1];
+    const buffer = Buffer.from(match[2], 'base64');
+    if (buffer.length > 8 * 1024 * 1024) return res.status(413).json({ error: 'Image is too large. Keep it under 8MB.' });
+
+    const uploadStream = bucket.openUploadStream(filename || 'playbook-image', {
+      metadata: { contentType, uploadedBy: String(req.user._id) },
+    });
+    uploadStream.on('error', () => res.status(500).json({ error: 'Upload failed' }));
+    uploadStream.on('finish', () => res.status(201).json({ fileId: uploadStream.id.toString(), url: `/api/images/${uploadStream.id.toString()}` }));
+    uploadStream.end(buffer);
+  } catch (e) {
+    res.status(500).json({ error: 'Upload failed' });
+  }
+});
+
+app.get('/api/images/:id', async (req, res) => {
+  try {
+    if (!ObjectId.isValid(req.params.id)) return res.status(400).end();
+    const _id = new ObjectId(req.params.id);
+    const files = await bucket.find({ _id }).toArray();
+    if (!files.length) return res.status(404).end();
+    res.set('Content-Type', files[0].metadata?.contentType || 'application/octet-stream');
+    res.set('Cache-Control', 'public, max-age=86400');
+    bucket.openDownloadStream(_id).on('error', () => res.status(404).end()).pipe(res);
+  } catch (e) {
+    res.status(500).end();
+  }
+});
+
+// ---------- Admin routes ----------
+app.get('/api/admin/users', requireAuth, requireRole('admin'), async (req, res) => {
+  const users = await User.find().sort({ createdAt: -1 }).lean();
+  const counts = await Entry.aggregate([{ $group: { _id: '$createdBy', count: { $sum: 1 } } }]);
+  const countMap = new Map(counts.map((row) => [String(row._id), row.count]));
+  res.json(users.map((u) => ({ ...publicUser(u), noteCount: countMap.get(String(u._id)) || 0 })));
+});
+
+app.get('/api/admin/users/:id', requireAuth, requireRole('admin'), async (req, res) => {
+  const user = await User.findById(req.params.id).lean();
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  // Drafts are private to their creator — only show this user's drafts to the admin if it's their own account.
+  const isSelf = String(user._id) === String(req.user._id);
+  const noteQuery = isSelf ? { createdBy: user._id } : { createdBy: user._id, status: 'published' };
+  const notes = await Entry.find(noteQuery).sort({ updatedAt: -1 }).populate('createdBy', 'name email role avatarUrl');
+  res.json({ user: publicUser(user), notes: notes.map((entry) => serializeEntry(entry, req.user)) });
+});
+
+app.post('/api/admin/users', requireAuth, requireRole('admin'), async (req, res) => {
+  try {
+    const name = normalizeName(req.body.name);
+    const email = normalizeEmail(req.body.email);
+    const role = ['user', 'admin'].includes(req.body.role) ? req.body.role : 'user';
+    const password = String(req.body.password || crypto.randomBytes(8).toString('base64url'));
+    if (!name || !/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ error: 'Name and valid email are required' });
+    if (await User.findOne({ email })) return res.status(409).json({ error: 'User already exists' });
+    if (await User.findOne({ name: new RegExp(`^${escapeRegExp(name)}$`, 'i') })) return res.status(409).json({ error: 'This name is already taken. Choose a different name.' });
+    const user = await User.create({ name, email, role, passwordHash: await hashPassword(password), emailVerified: true, authProviders: ['password'] });
+    res.status(201).json({ user: publicUser(user), temporaryPassword: req.body.password ? undefined : password });
+  } catch (e) {
+    res.status(400).json({ error: 'Could not create user' });
+  }
+});
+
+app.patch('/api/admin/users/:id', requireAuth, requireRole('admin'), async (req, res) => {
+  const patch = {};
+  const target = await User.findById(req.params.id);
+  if (!target) return res.status(404).json({ error: 'User not found' });
+  const isSelf = String(target._id) === String(req.user._id);
+  if (isSelf && (req.body.role || req.body.disabled === true)) {
+    return res.status(400).json({ error: 'You cannot change your own admin role or disable your own account' });
+  }
+  if (['user', 'admin'].includes(req.body.role)) patch.role = req.body.role;
+  if (typeof req.body.disabled === 'boolean') patch.disabled = req.body.disabled;
+  const user = await User.findByIdAndUpdate(req.params.id, patch, { new: true });
+  res.json({ user: publicUser(user) });
+});
+
+// ---------- First-run seed ----------
+const CATEGORY_SEED = [
+  { name: 'Meta', color: '#3B6FE0' },
+  { name: 'Google', color: '#E0922F' },
+  { name: 'CTWA', color: '#1FA855' },
+  { name: 'Pixel-CAPI', color: '#7C5CE0' },
+  { name: 'Audience', color: '#0E9384' },
+  { name: 'Creative', color: '#D6477B' },
+  { name: 'Billing', color: '#64748B' },
+  { name: 'General', color: '#0E8C7E' },
+];
+async function seedCategories() {
+  for (const category of CATEGORY_SEED) {
+    await Category.updateOne({ name: category.name }, { $setOnInsert: category }, { upsert: true });
+  }
+}
+// Remove the old starter notes that had no author (they showed up as "By System").
+async function removeSystemNotes() {
+  const result = await Entry.deleteMany({ $or: [{ createdBy: null }, { createdBy: { $exists: false } }] });
+  if (result.deletedCount) console.log(`  Removed ${result.deletedCount} system-authored note(s).`);
+}
+async function ensureAdminUser() {
+  if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
+    const adminCount = await User.countDocuments({ role: 'admin' });
+    if (adminCount === 0) console.log('  No admin user found. Set ADMIN_EMAIL and ADMIN_PASSWORD in .env, then restart once.');
+    return;
+  }
+  const email = normalizeEmail(process.env.ADMIN_EMAIL);
+  const existing = await User.findOne({ email });
+  if (existing) {
+    if (existing.role !== 'admin') { existing.role = 'admin'; await existing.save(); }
+    return;
+  }
+  await User.create({
+    name: process.env.ADMIN_NAME || 'Interscale Admin',
+    email,
+    passwordHash: await hashPassword(process.env.ADMIN_PASSWORD),
+    emailVerified: true,
+    role: 'admin',
+    authProviders: ['password'],
+  });
+  console.log(`  Created admin user: ${email}`);
+}
+async function ensureCategoriesForExistingEntries() {
+  const tags = await Entry.distinct('tag');
+  for (const tag of tags.filter(Boolean)) {
+    const name = normalizeCategoryName(tag);
+    await Category.updateOne({ name: new RegExp(`^${escapeRegExp(name)}$`, 'i') }, { $setOnInsert: { name, color: categoryColorByName(name) } }, { upsert: true });
+  }
+}
+
+// ---------- ElevenLabs TTS proxy ----------
+const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY || '';
+let elVoicesCache = null;
+let elVoicesCachedAt = 0;
+
+app.get('/api/tts/voices', requireAuth, async (req, res) => {
+  try {
+    if (!ELEVENLABS_API_KEY) return res.status(503).json({ error: 'ElevenLabs not configured' });
+    if (elVoicesCache && Date.now() - elVoicesCachedAt < 10 * 60 * 1000) return res.json(elVoicesCache);
+    const r = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': ELEVENLABS_API_KEY } });
+    if (!r.ok) throw new Error('ElevenLabs voices error');
+    const data = await r.json();
+    const voices = (data.voices || []).map(v => ({ id: v.voice_id, name: v.name, category: v.category || 'premade' }));
+    elVoicesCache = { voices }; elVoicesCachedAt = Date.now();
+    res.json(elVoicesCache);
+  } catch (e) { res.status(500).json({ error: 'Could not fetch voices' }); }
+});
+
+app.post('/api/tts/speak', requireAuth, async (req, res) => {
+  try {
+    if (!ELEVENLABS_API_KEY) return res.status(503).json({ error: 'ElevenLabs not configured' });
+    const text = String(req.body.text || '').trim().slice(0, 5000);
+    const voiceId = String(req.body.voiceId || 'EXAVITQu4vr4xnSDxMaL'); // Sarah default
+    if (!text) return res.status(400).json({ error: 'No text provided' });
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+      method: 'POST',
+      headers: { 'xi-api-key': ELEVENLABS_API_KEY, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg' },
+      body: JSON.stringify({ text, model_id: 'eleven_turbo_v2_5', voice_settings: { stability: 0.5, similarity_boost: 0.75 } }),
+    });
+    if (!r.ok) { const err = await r.text(); return res.status(502).json({ error: 'ElevenLabs error: ' + err.slice(0, 200) }); }
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Cache-Control', 'no-store');
+    const buf = await r.arrayBuffer();
+    res.send(Buffer.from(buf));
+  } catch (e) { res.status(500).json({ error: 'TTS failed' }); }
+});
+
+mongoose.connect(MONGODB_URI)
+  .then(async () => {
+    console.log('  Connected to MongoDB.');
+    bucket = new GridFSBucket(mongoose.connection.db, { bucketName: 'images' });
+    await seedCategories();
+    await ensureAdminUser();
+    await removeSystemNotes();
+    await ensureCategoriesForExistingEntries();
+    await syncEntriesJsonFile();
+    app.listen(PORT, () => console.log(`  Interscale Playbook running on http://localhost:${PORT}\n`));
+  })
+  .catch((err) => {
+    console.error('  MongoDB connection failed:', err.message);
+    process.exit(1);
+  });

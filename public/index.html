@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interscale Marketing Playbook</title>
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&family=Lato:wght@400;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;600;700&family=Montserrat:wght@400;600;700&family=Nunito:wght@400;600;700&family=Raleway:wght@400;600;700&family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:wght@400;600&family=DM+Sans:wght@400;500;700&family=Outfit:wght@400;600;700&family=Josefin+Sans:wght@400;600;700&family=Bebas+Neue&family=Merriweather:wght@400;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font-family:Inter,system-ui,sans-serif;--font-size:15px;--bg:#f4f6fb;--panel:#fff;--panel-2:#f9fafc;--text:#172033;--muted:#667085;--soft:#8a94a6;--line:#e2e7f0;--line-2:#edf0f5;--brand:#0e8c7e;--brand-2:#0b6e63;--brand-soft:#e6f5f2;--dark:#111827;--danger:#c23b31;--warning:#b7791f;--success:#11845b;--shadow:0 10px 30px rgba(17,24,39,.08);--radius:18px;
+}
+[data-theme="dark"]{--bg:#0c111d;--panel:#121a2a;--panel-2:#172033;--text:#edf2ff;--muted:#a8b2c4;--soft:#7d8799;--line:#283449;--line-2:#202a3b;--brand:#2dd4bf;--brand-2:#14b8a6;--brand-soft:rgba(45,212,191,.12);--dark:#f8fafc;--shadow:0 16px 38px rgba(0,0,0,.32)}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-family);font-size:var(--font-size);line-height:1.5;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button{border:0;cursor:pointer}a{color:var(--brand)}[hidden]{display:none!important}.mono{font-family:'JetBrains Mono',monospace}.muted{color:var(--muted)}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}.pill.active{background:var(--dark);color:var(--bg);border-color:var(--dark)}.dot{width:8px;height:8px;border-radius:999px;background:var(--brand)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:11px 15px;font-weight:800;background:var(--brand);color:#fff;transition:.15s}.btn:hover{background:var(--brand-2)}.btn.secondary{background:var(--panel-2);color:var(--text);border:1px solid var(--line)}.btn.secondary:hover{background:var(--line-2)}.btn.ghost{background:transparent;color:var(--muted)}.btn.danger{background:var(--danger)}.btn.small{padding:8px 11px;border-radius:10px;font-size:13px}.btn:disabled{opacity:.55;cursor:not-allowed}.input,.select{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 13px;outline:none}.input:focus,.select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+
+/* AUTH */
+.auth-wrap{min-height:100%;display:grid;place-items:center;padding:30px 16px;background:radial-gradient(circle at top left,var(--brand-soft),transparent 34%),var(--bg)}.auth-card{width:min(980px,100%);display:grid;grid-template-columns:1fr 420px;background:var(--panel);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:var(--shadow)}.auth-brand{padding:42px;background:linear-gradient(155deg,#0b1220 0%,#0f2027 40%,#0d4f47 75%,#0e8c7e 100%);color:#fff;display:flex;flex-direction:column;min-height:620px;position:relative;overflow:hidden}.auth-brand::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 15% 85%,rgba(14,140,126,.4) 0%,transparent 65%),radial-gradient(ellipse 55% 45% at 85% 15%,rgba(99,102,241,.2) 0%,transparent 60%);pointer-events:none}.auth-brand-spacer{flex:1}.brand-row{display:flex;align-items:center;gap:12px;position:relative}.logo-box{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;color:#fff;font-family:'Space Grotesk';font-weight:800;overflow:hidden}.logo-box img{width:100%;height:100%;object-fit:cover}.brand-name{font-family:'Space Grotesk';font-size:22px;font-weight:800;letter-spacing:-.3px}.auth-brand-main{position:relative;margin-top:48px}.auth-brand h1{font-family:'Space Grotesk';font-size:44px;line-height:1.0;margin:0 0 16px;letter-spacing:-1px}.auth-brand h1 em{font-style:normal;color:#5eead4}.auth-brand p{color:#94a3b8;font-size:15px;max-width:46ch;line-height:1.65;margin:0}.auth-brand-features{display:flex;flex-direction:column;gap:10px;margin-top:28px;position:relative}.auth-brand-feat{display:flex;align-items:center;gap:10px;font-size:13px;color:#cbd5e1;font-weight:600}.auth-brand-feat-dot{width:7px;height:7px;border-radius:50%;background:#5eead4;flex-shrink:0;box-shadow:0 0 8px rgba(94,234,212,.7)}.auth-brand-bottom{margin-top:auto;padding-top:32px;position:relative}.auth-panel{padding:34px}.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:22px}.tab{padding:10px;border-radius:10px;background:transparent;color:var(--muted);font-weight:800}.tab.active{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.05)}.form-stack{display:grid;gap:13px}.form-title{font-family:'Space Grotesk';font-size:26px;margin:0 0 6px}.password-wrap{position:relative}.password-wrap .input{padding-right:48px}.password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center}.password-toggle:hover{background:var(--panel-2);color:var(--text)}.password-toggle svg,.icon-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}.google-btn{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font-weight:800}.divider{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:12px;text-transform:uppercase;font-weight:800;margin:14px 0}.divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}.error{background:#fff0ee;color:#a13129;border:1px solid #ffd1cc;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700}.success-box{background:var(--brand-soft);border:1px solid rgba(14,140,126,.22);border-radius:12px;padding:10px 12px;color:var(--brand);font-size:13px;font-weight:800}
+
+/* APP SHELL */
+.app{min-height:100%;display:grid;grid-template-columns:260px 1fr}.sidebar{position:sticky;top:0;height:100vh;background:var(--panel);border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:16px}.side-brand{display:flex;align-items:center;gap:10px;padding:7px 6px 15px;border-bottom:1px solid var(--line)}.side-brand .brand-name{font-size:18px}.nav{display:grid;gap:7px}.nav button{text-align:left;background:transparent;color:var(--muted);border-radius:12px;padding:12px 13px;font-weight:800}.nav button.active,.nav button:hover{background:var(--brand-soft);color:var(--brand)}.user-card{margin-top:auto;border:1px solid var(--line);background:var(--panel-2);border-radius:16px;padding:13px}.avatar{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:900;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.user-line{display:flex;gap:10px;align-items:center}.role{display:inline-flex;border-radius:999px;background:var(--brand-soft);color:var(--brand);padding:3px 8px;font-size:11px;font-weight:900;text-transform:uppercase}.main{min-width:0}.topbar{position:sticky;top:0;z-index:20;background:rgba(244,246,251,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px}[data-theme="dark"] .topbar{background:rgba(12,17,29,.86)}.mobile-menu{display:none}.icon-btn{width:42px;height:42px;border-radius:13px;background:var(--panel);border:1px solid var(--line);color:var(--text);display:grid;place-items:center}.icon-btn:hover{background:var(--brand-soft);color:var(--brand)}.page{padding:24px;max-width:1380px;margin:0 auto}.hero{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:22px}.hero h1{font-family:'Space Grotesk';font-size:32px;line-height:1.05;margin:0 0 7px}.hero p{color:var(--muted);margin:0;max-width:70ch}.toolbar{display:grid;grid-template-columns:minmax(230px,1fr) 170px 170px 170px;gap:10px;margin-bottom:16px}.category-strip{display:flex;gap:8px;overflow:auto;padding-bottom:8px;margin-bottom:10px}
+
+/* NOTES LIST */
+.layout{display:grid;grid-template-columns:minmax(320px,430px) minmax(0,1fr);gap:18px}.notes-list{display:grid;gap:11px;align-content:start}.note-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}.note-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bar,var(--brand))}.note-card:hover,.note-card.active{box-shadow:var(--shadow);border-color:rgba(14,140,126,.45);transform:translateY(-1px)}.note-card h3{font-family:'Space Grotesk';font-size:17px;line-height:1.25;margin:0 0 8px}.note-card p{color:var(--muted);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.note-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;color:var(--soft);font-size:12px;font-weight:700}.status{border-radius:999px;padding:3px 8px;font-size:11px;font-weight:900;text-transform:uppercase}.status.draft{background:#fff7e6;color:var(--warning)}.status.published{background:var(--brand-soft);color:var(--brand)}.reader{background:var(--panel);border:1px solid var(--line);border-radius:22px;min-height:620px;box-shadow:var(--shadow);overflow:hidden}.reader-empty{height:100%;min-height:480px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:40px}.reader-head{padding:24px 28px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--panel-2),var(--panel))}.reader-head-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.reader h2{font-family:'Space Grotesk';font-size:34px;line-height:1.06;margin:15px 0 10px}.reader-actions{display:flex;gap:8px;flex-wrap:wrap}.document{padding:28px;max-width:880px}.document.ql-editor{font-family:var(--font-family);font-size:calc(var(--font-size) + 1px);line-height:1.72;color:var(--text);height:auto;overflow:visible}.document.ql-editor h1,.document.ql-editor h2,.document.ql-editor h3{font-family:'Space Grotesk';color:var(--text)}.document.ql-editor blockquote{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 12px 12px 0;color:var(--text);padding:13px 16px}.document.ql-editor img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line);cursor:zoom-in}.empty-state{background:var(--panel);border:1px dashed var(--line);border-radius:20px;padding:38px;text-align:center;color:var(--muted)}
+
+/* COMPOSER */
+.composer{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}.composer-head{padding:24px 26px;border-bottom:1px solid var(--line);background:var(--panel-2)}.composer-head h1{font-family:'Space Grotesk';font-size:31px;margin:0 0 6px}.composer-body{padding:24px 26px;display:grid;gap:18px}.composer-grid{display:grid;grid-template-columns:1fr 270px;gap:14px}.category-create{display:grid;grid-template-columns:1fr auto;gap:8px}.editor-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}.editor-card .ql-toolbar.ql-snow{border:0;border-bottom:1px solid var(--line);background:var(--panel-2);padding:10px;display:flex;flex-wrap:wrap;gap:2px}.editor-card .ql-container.ql-snow{border:0;font-family:var(--font-family);font-size:var(--font-size);color:var(--text)}.editor-card .ql-editor{min-height:470px;line-height:1.72;padding:22px}.editor-card .ql-editor.ql-blank:before{color:var(--soft);font-style:normal;left:22px;right:22px}.editor-card .ql-editor h1,.editor-card .ql-editor h2,.editor-card .ql-editor h3{font-family:'Space Grotesk';color:var(--text)}.editor-card .ql-editor blockquote{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 12px 12px 0;color:var(--text);padding:12px 16px}.editor-card .ql-editor img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line);cursor:pointer}.composer-foot{display:flex;gap:10px;justify-content:flex-end;padding:16px 26px;border-top:1px solid var(--line);background:var(--panel-2);position:sticky;bottom:0}
+.ql-textcolor svg{width:18px;height:18px}.ql-textcolor:hover .tc-bar{fill:var(--brand)}
+.color-pop{position:fixed;z-index:300;width:248px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(17,24,39,.28);padding:14px;animation:cpIn .12s ease}
+@keyframes cpIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.color-pop-head{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:10px}
+.color-pop-swatches{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:12px}
+.color-sw{width:100%;aspect-ratio:1;border-radius:6px;border:1px solid var(--line);cursor:pointer;transition:.12s;padding:0}
+.color-sw:hover{transform:scale(1.18);box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:1}
+.color-pop-preview{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:8px 10px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px}
+.cp-chip{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);flex-shrink:0}.cp-sample{font-weight:800;font-size:14px}
+.color-pop-custom{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.cp-native-wrap{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);overflow:hidden;flex-shrink:0;cursor:pointer;position:relative;padding:0}
+.cp-native-wrap input[type=color]{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);border:0;padding:0;cursor:pointer;background:none}
+.color-pop-custom .input{flex:1;padding:9px 10px;font-family:'JetBrains Mono',monospace;font-size:13px;text-transform:uppercase}
+.color-pop-custom .btn.small{flex-shrink:0}
+.color-pop-clear{width:100%;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:8px;font-weight:800;font-size:13px;cursor:pointer;transition:.12s}
+.color-pop-clear:hover{background:var(--panel-2);color:var(--danger);border-color:var(--danger)}
+
+/* ADMIN / SETTINGS */
+.admin-grid{display:grid;grid-template-columns:minmax(330px,460px) 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head h2{font-family:'Space Grotesk';margin:0}.panel-body{padding:18px 20px}.user-list{display:grid;gap:9px}.user-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--panel-2);cursor:pointer}.user-row:hover,.user-row.active{border-color:var(--brand)}.settings-grid{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:12px}.setting-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}.setting-card label{display:block;font-weight:900;margin-bottom:8px}
+
+/* TOAST & MODAL */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);background:var(--dark);color:var(--bg);border-radius:14px;padding:13px 18px;box-shadow:var(--shadow);font-weight:800;z-index:200;opacity:0;pointer-events:none;transition:.2s;max-width:min(90vw,640px);text-align:center}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.modal-back{position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:120;display:none;place-items:center;padding:22px}.modal-back.show{display:grid}.modal{width:min(820px,100%);background:var(--panel);border-radius:22px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.34);border:1px solid var(--line)}.modal-head,.modal-foot{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.modal-foot{border-bottom:0;border-top:1px solid var(--line);justify-content:flex-end}.modal-body{padding:18px}
+
+/* IMAGE RESIZER */
+#imgResizer{position:fixed;pointer-events:none;border:2px solid var(--brand);z-index:99;display:none;border-radius:4px;box-shadow:0 0 0 1px rgba(14,140,126,.18)}#imgResizer .rh{position:absolute;width:12px;height:12px;background:var(--brand);border-radius:3px;pointer-events:all;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.25);border:1.5px solid #fff}.rh[data-dir="nw"]{top:-6px;left:-6px;cursor:nw-resize}.rh[data-dir="n"]{top:-6px;left:calc(50% - 6px);cursor:n-resize}.rh[data-dir="ne"]{top:-6px;right:-6px;cursor:ne-resize}.rh[data-dir="e"]{top:calc(50% - 6px);right:-6px;cursor:e-resize}.rh[data-dir="se"]{bottom:-6px;right:-6px;cursor:se-resize}.rh[data-dir="s"]{bottom:-6px;left:calc(50% - 6px);cursor:s-resize}.rh[data-dir="sw"]{bottom:-6px;left:-6px;cursor:sw-resize}.rh[data-dir="w"]{top:calc(50% - 6px);left:-6px;cursor:w-resize}
+.image-ctx-menu{position:fixed;z-index:150;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px;display:none;flex-direction:column;gap:4px;min-width:140px}.image-ctx-menu.show{display:flex}.image-ctx-menu button{background:transparent;color:var(--text);padding:9px 12px;border-radius:9px;font-weight:700;font-size:13px;text-align:left}.image-ctx-menu button:hover{background:var(--brand-soft);color:var(--brand)}
+
+/* LIGHTBOX */
+.lightbox{position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.88);display:none;place-items:center;padding:24px;cursor:zoom-out}.lightbox.show{display:grid}.lightbox img{max-width:96vw;max-height:92vh;border-radius:12px}
+
+/* NOTES GALLERY PAGE */
+.notes-gallery-page{padding:28px;max-width:1540px;margin:0 auto}.ng-hero{margin-bottom:28px}.ng-hero h1{font-family:'Space Grotesk';font-size:36px;margin:0 0 8px}.ng-hero p{color:var(--muted);margin:0;font-size:15px}.ng-hero p b{color:var(--text);font-weight:800}.ng-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:center}.ng-search{position:relative;flex:1;min-width:240px;max-width:340px}.ng-search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--soft);pointer-events:none}.ng-search .input{padding-left:42px;width:100%;max-width:none}.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}.gallery-card{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;cursor:pointer;transition:.2s;position:relative;display:flex;flex-direction:column}.gallery-card:hover{box-shadow:0 16px 48px rgba(17,24,39,.12);transform:translateY(-3px);border-color:rgba(14,140,126,.35)}.gc-accent{height:6px;background:var(--bar,var(--brand))}.gc-body{padding:20px;flex:1;display:flex;flex-direction:column;gap:10px}.gc-body h3{font-family:'Space Grotesk';font-size:18px;line-height:1.25;margin:0;color:var(--text)}.gc-body p{color:var(--muted);font-size:14px;line-height:1.6;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1}.gc-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}.gc-cat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}.gc-date{font-size:12px;color:var(--soft);font-weight:700}.gc-footer{padding:14px 20px;border-top:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between;gap:8px}.gc-author{display:flex;align-items:center;gap:8px}.gc-author .avatar{width:26px;height:26px;font-size:11px}.gc-author span{font-size:13px;font-weight:700;color:var(--muted)}
+
+/* NOTE FULL-PAGE READ VIEW */
+#readPage{display:none;min-height:100vh;background:var(--bg);animation:readIn .18s ease}
+#readPage.show{display:block}
+@keyframes readIn{from{opacity:0}to{opacity:1}}
+.read-topbar{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line);padding:12px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;backdrop-filter:blur(10px)}
+.read-back-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-weight:800;font-size:14px;color:var(--text);cursor:pointer;transition:.15s}
+.read-back-btn:hover{background:var(--brand-soft);color:var(--brand);border-color:var(--brand)}
+.read-topbar-actions{display:flex;gap:8px}
+.read-body{max-width:780px;margin:0 auto;padding:52px 32px 100px}
+.read-body .read-tag-row{display:flex;gap:10px;align-items:center;margin-bottom:18px}
+.read-body h1{font-family:'Space Grotesk';font-size:40px;line-height:1.08;margin:0 0 14px;color:var(--text)}
+.read-body .read-meta{color:var(--muted);font-size:14px;font-weight:600;display:flex;gap:18px;flex-wrap:wrap;margin-bottom:40px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.read-content{font-family:var(--font-family);font-size:calc(var(--font-size) + 1px);line-height:1.85;color:var(--text)}
+.read-content h1,.read-content h2,.read-content h3{font-family:'Space Grotesk';color:var(--text);margin-top:1.8em}
+.read-content p{margin:0 0 1.2em}
+.read-content blockquote{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 14px 14px 0;padding:16px 20px;margin:1.4em 0;color:var(--text)}
+.read-content img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line);margin:1em 0;display:block;cursor:zoom-in}
+.read-content ul,.read-content ol{padding-left:1.5em;margin:0 0 1.2em}
+.read-content li{margin-bottom:.4em}
+.read-content pre,.read-content code{background:var(--panel-2);border-radius:8px;padding:2px 6px;font-family:'JetBrains Mono',monospace;font-size:.9em}
+.read-content pre{padding:16px;overflow:auto}
+
+/* TTS controls */
+.tts-bar{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line);border-radius:16px;padding:10px 16px;box-shadow:0 2px 10px rgba(17,24,39,.04)}
+.tts-listen-label{font-size:13px;font-weight:800;color:var(--text);margin-right:6px;white-space:nowrap;letter-spacing:.01em}
+.tts-btn{width:38px;height:38px;border-radius:11px;background:var(--brand);color:#fff;display:grid;place-items:center;border:0;cursor:pointer;flex-shrink:0;transition:.15s}
+.tts-btn:hover{background:var(--brand-2);transform:translateY(-1px)}
+.tts-btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.tts-btn.ghost:hover{background:var(--brand-soft);color:var(--brand);border-color:var(--brand);transform:translateY(-1px)}
+.tts-btn svg{width:18px;height:18px;fill:currentColor}
+.tts-skip{font-size:12px;font-weight:900;letter-spacing:-.02em}
+.tts-time{font-size:12px;font-weight:800;color:var(--soft);font-variant-numeric:tabular-nums;margin-left:4px;min-width:34px;text-align:right}
+.tts-label{font-size:13px;font-weight:700;color:var(--muted);flex:1}
+.tts-progress{flex:1;height:6px;background:var(--line);border-radius:6px;overflow:hidden;min-width:80px}
+.tts-progress-inner{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));width:0%;transition:width .25s;border-radius:6px}
+
+/* PROFILE PAGE */
+.profile-wrap{max-width:640px;margin:0 auto;padding:28px 24px}
+.profile-avatar-row{display:flex;align-items:flex-end;gap:20px;margin-bottom:28px}
+.profile-avatar-big{width:90px;height:90px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:32px;font-weight:900;overflow:hidden;border:3px solid var(--line);flex-shrink:0}
+.profile-avatar-big img{width:100%;height:100%;object-fit:cover}
+.profile-form{display:grid;gap:14px}
+.profile-field label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.profile-read{font-size:15px;color:var(--text);padding:10px 0;border-bottom:1px solid var(--line-2)}
+
+/* BOOKMARK btn */
+.bm-btn{width:32px;height:32px;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--soft);display:grid;place-items:center;cursor:pointer;transition:.15s;flex-shrink:0}
+.bm-btn:hover,.bm-btn.active{background:var(--brand-soft);color:var(--brand);border-color:var(--brand)}
+.bm-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.bm-btn.active svg{fill:var(--brand)}
+
+/* PRINT / PDF EXPORT */
+@media print{
+  body>*{display:none!important}
+  #printArea{display:block!important;position:static;padding:32px;font-family:var(--font-family);color:#000;background:#fff}
+  #printArea h1{font-size:28px;margin:0 0 10px;font-family:'Space Grotesk',sans-serif}
+  #printArea .print-meta{font-size:12px;color:#555;margin-bottom:28px;padding-bottom:14px;border-bottom:1px solid #ddd}
+  #printArea .print-content{font-size:15px;line-height:1.75}
+  #printArea .print-content img{max-width:100%;border-radius:6px;border:1px solid #ddd}
+  #printArea .print-content blockquote{border-left:4px solid #0e8c7e;background:#f0faf8;padding:10px 14px;margin:12px 0}
+  #printArea .print-content h1,#printArea .print-content h2,#printArea .print-content h3{font-family:'Space Grotesk',sans-serif}
+}
+.mobile-only{display:none}
+@media(max-width:1050px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:80;left:0;top:0;bottom:0;width:280px;transform:translateX(-105%);transition:.2s}.sidebar.open{transform:translateX(0)}.mobile-menu{display:inline-flex}.layout,.admin-grid{grid-template-columns:1fr}.reader{min-height:auto}.toolbar{grid-template-columns:1fr 1fr}.auth-card{grid-template-columns:1fr}.auth-brand{min-height:auto}.auth-brand h1{font-size:34px;margin-top:40px}.mobile-only{display:inline-flex}}
+@media(max-width:650px){.page{padding:16px}.topbar{padding:12px 14px}.hero{display:grid}.toolbar,.composer-grid,.settings-grid{grid-template-columns:1fr}.reader h2{font-size:27px}.document,.reader-head{padding:20px}.composer-body,.composer-head,.composer-foot{padding:18px}.auth-panel,.auth-brand{padding:24px}.auth-brand h1{font-size:30px}.gallery-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="authWrap" class="auth-wrap" hidden></div>
+<div id="app" class="app" hidden>
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand">
+      <div class="logo-box"><img src="/logo.png" alt="Interscale logo" onerror="this.remove();this.parentElement.textContent='IM'"></div>
+      <div><div class="brand-name">Interscale</div><div class="muted" style="font-size:12px;font-weight:800">Marketing Playbook</div></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="user-card" id="userCard"></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px"><button class="btn secondary small mobile-menu" id="menuBtn">☰</button><strong id="topTitle">Playbook</strong></div>
+      <div style="display:flex;gap:8px;align-items:center"><button class="icon-btn" id="quickTheme" title="Toggle theme" aria-label="Toggle theme"></button><button class="btn small" id="topCreate">✎ Write a Note</button></div>
+    </div>
+    <div id="page" class="page"></div>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<div id="cropModal" class="modal-back"></div>
+<div id="imgResizer">
+  <div class="rh" data-dir="nw"></div>
+  <div class="rh" data-dir="n"></div>
+  <div class="rh" data-dir="ne"></div>
+  <div class="rh" data-dir="e"></div>
+  <div class="rh" data-dir="se"></div>
+  <div class="rh" data-dir="s"></div>
+  <div class="rh" data-dir="sw"></div>
+  <div class="rh" data-dir="w"></div>
+</div>
+<div id="imageCtxMenu" class="image-ctx-menu"></div>
+<div id="lightbox" class="lightbox"><img id="lightboxImg" alt="preview"></div>
+<div id="readPage"></div>
+<div id="printArea" style="display:none"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+<script>
+const API = '';
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+const esc = (s='') => String(s).replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const state = { user:null, entries:[], drafts:[], categories:[], view:'gallery', filter:'all', status:'all', query:'', sort:'newest', authorFilter:'all', selectedId:null, editingId:null, users:[], selectedUserId:null, authors:[], readingId:null };
+let quill = null;
+let cropper = null;
+let activeImage = null;
+let toastTimer = null;
+
+const eyeIcon = '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+const eyeOffIcon = '<svg viewBox="0 0 24 24"><path d="m3 3 18 18"></path><path d="M10.6 10.6A3 3 0 0 0 13.4 13.4"></path><path d="M9.9 4.2A10.4 10.4 0 0 1 12 4.0c6.5 0 10 8 10 8a18 18 0 0 1-3.1 4.2"></path><path d="M6.6 6.6C3.7 8.6 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4.1-.9"></path></svg>';
+const sunIcon = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.9 4.9 1.4 1.4"></path><path d="m17.7 17.7 1.4 1.4"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.3 17.7-1.4 1.4"></path><path d="m19.1 4.9-1.4 1.4"></path></svg>';
+const moonIcon = '<svg viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"></path></svg>';
+
+const FONTS = [
+  ['Inter,system-ui,sans-serif','Inter'],
+  ['DM Sans,system-ui,sans-serif','DM Sans'],
+  ['Outfit,system-ui,sans-serif','Outfit'],
+  ['Poppins,system-ui,sans-serif','Poppins'],
+  ['Nunito,system-ui,sans-serif','Nunito'],
+  ['Raleway,system-ui,sans-serif','Raleway'],
+  ['Montserrat,system-ui,sans-serif','Montserrat'],
+  ['Open Sans,system-ui,sans-serif','Open Sans'],
+  ['Roboto,system-ui,sans-serif','Roboto'],
+  ['Lato,system-ui,sans-serif','Lato'],
+  ['Josefin Sans,system-ui,sans-serif','Josefin Sans'],
+  ['Georgia,serif','Georgia'],
+  ['Playfair Display,serif','Playfair Display'],
+  ['Source Serif 4,serif','Source Serif 4'],
+  ['Merriweather,serif','Merriweather'],
+  ['Times New Roman,Times,serif','Times New Roman'],
+  ['Bebas Neue,sans-serif','Bebas Neue'],
+  ['Arial,system-ui,sans-serif','Arial'],
+  ['Verdana,Geneva,sans-serif','Verdana'],
+  ['Trebuchet MS,Arial,sans-serif','Trebuchet MS'],
+  ['JetBrains Mono,monospace','JetBrains Mono'],
+  ['Fira Code,monospace','Fira Code'],
+  ['Courier New,Courier,monospace','Courier New'],
+];
+
+const FONT_SIZES = Array.from({length:30}, (_,i)=>i+11); // 11-40
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2800); }
+function fmtDate(iso){ if(!iso) return '—'; return new Date(iso).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+function initials(name){ return String(name||'U').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase(); }
+function updateThemeIcon(){ const b=$('#quickTheme'); if(b) b.innerHTML=(document.documentElement.dataset.theme||'light')==='light'?moonIcon:sunIcon; }
+function setTheme(theme){ document.documentElement.dataset.theme=theme; localStorage.setItem('im_theme',theme); updateThemeIcon(); }
+function applyPrefs(){
+  const theme=localStorage.getItem('im_theme')||'light'; setTheme(theme);
+  document.documentElement.style.setProperty('--font-family', localStorage.getItem('im_font') || 'Inter,system-ui,sans-serif');
+  document.documentElement.style.setProperty('--font-size', (localStorage.getItem('im_size') || '15') + 'px');
+}
+async function request(path, options={}){
+  const res = await fetch(API + path, { credentials:'include', headers:{'Content-Type':'application/json', ...(options.headers||{})}, ...options });
+  const text = await res.text();
+  let data = {}; try{ data = text ? JSON.parse(text) : {}; }catch(e){ data = { error:text || 'Request failed' }; }
+  if(!res.ok) throw data;
+  return data;
+}
+
+/* ─── AUTH ─── */
+function renderAuth(mode='signin', verifyEmail=''){
+  $('#app').hidden = true; const wrap=$('#authWrap'); wrap.hidden=false;
+  wrap.innerHTML = `<div class="auth-card">
+    <section class="auth-brand">
+      <div class="brand-row"><div class="logo-box"><img src="/logo.png" alt="Interscale logo" onerror="this.remove();this.parentElement.textContent='IM'"></div><div><div class="brand-name">Interscale Marketing</div><div style="color:#9ca3af;font-weight:800;font-size:12px">Internal Playbook</div></div></div>
+      <div class="auth-brand-main">
+        <h1>Our team's brain,<br><em>always open.</em></h1>
+        <p>Write, publish and discover internal knowledge — all in one place.</p>
+   
+      </div>
+      <div class="auth-brand-spacer"></div>
+      <div class="auth-brand-bottom" style="color:#4b5563;font-size:12px;font-weight:700">© Interscale Marketing</div>
+    </section>
+    <section class="auth-panel">
+      <div class="tabs"><button class="tab ${mode==='signin'?'active':''}" data-auth="signin">Sign in</button><button class="tab ${mode==='signup'?'active':''}" data-auth="signup">Sign up</button></div>
+      <div id="authBox"></div>
+    </section>
+  </div>`;
+  $$('.tab', wrap).forEach(b=>b.onclick=()=>renderAuth(b.dataset.auth));
+  if(mode==='verify') return renderOtpForm(verifyEmail);
+  $('#authBox').innerHTML = mode==='signup' ? signupHtml() : signinHtml();
+  $('#googleBtn').onclick=()=>{ window.location.href='/api/auth/google/start'; };
+  $('#authForm').onsubmit = mode==='signup' ? submitSignup : submitSignin;
+  if(mode==='signin'){ const fb=$('#forgotBtn'); if(fb) fb.onclick=renderForgotPassword; }
+  wirePasswordToggles();
+}
+function passwordField(placeholder, attrs=''){ return `<div class="password-wrap"><input class="input" name="password" type="password" placeholder="${placeholder}" ${attrs}><button class="password-toggle" type="button" aria-label="Show password" title="Show password">${eyeIcon}</button></div>`; }
+function wirePasswordToggles(){ $$('.password-toggle').forEach(btn=>btn.onclick=()=>{ const input=btn.parentElement.querySelector('input'); const show=input.type==='password'; input.type=show?'text':'password'; btn.innerHTML=show?eyeOffIcon:eyeIcon; btn.setAttribute('aria-label', show?'Hide password':'Show password'); btn.title=show?'Hide password':'Show password'; }); }
+function signinHtml(){ return `<h2 class="form-title">Welcome back</h2><p class="muted">Sign in to open the Interscale playbook.</p><button class="google-btn" id="googleBtn">Continue with Google</button><div class="divider">or</div><form id="authForm" class="form-stack"><input class="input" name="email" type="email" placeholder="Email" required>${passwordField('Password','required')}<button class="btn" type="submit">Sign in</button><button type="button" class="btn ghost" id="forgotBtn" style="font-size:13px;padding:6px">Forgot password?</button><div id="authMsg"></div></form>`; }
+
+function renderForgotPassword(){
+  $('#authBox').innerHTML=`<h2 class="form-title">Reset password</h2><p class="muted">Enter your email — we'll send a 6-digit OTP.</p><form id="forgotForm" class="form-stack"><input class="input" name="email" type="email" placeholder="Email" required><button class="btn" type="submit">Send OTP</button><button type="button" class="btn secondary" id="backToSignin">Back to sign in</button><div id="authMsg"></div></form>`;
+  $('#backToSignin').onclick=()=>renderAuth('signin');
+  $('#forgotForm').onsubmit=async e=>{ e.preventDefault(); const email=new FormData(e.target).get('email'); try{ await request('/api/auth/forgot-password',{method:'POST',body:JSON.stringify({email})}); renderResetOtpForm(email); setTimeout(()=>showAuthMsg('OTP sent. Check your email.','success'),50); }catch(err){ showAuthMsg(err.error||'Could not send OTP'); } };
+}
+function renderResetOtpForm(email){
+  $('#authBox').innerHTML=`<h2 class="form-title">Enter OTP</h2><p class="muted">OTP sent to <b>${esc(email)}</b>.</p><form id="resetForm" class="form-stack"><input class="input" name="otp" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" required>${passwordField('New password (min 8 chars)','minlength="8" required')}<button class="btn" type="submit">Set new password</button><div id="authMsg"></div></form>`;
+  $('#resetForm').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target); try{ await request('/api/auth/reset-password',{method:'POST',body:JSON.stringify({email,otp:f.get('otp'),password:f.get('password')})}); renderAuth('signin'); setTimeout(()=>showAuthMsg('Password updated! Sign in now.','success'),50); }catch(err){ showAuthMsg(err.error||'Reset failed'); } };
+  wirePasswordToggles();
+}
+function signupHtml(){ return `<h2 class="form-title">Create account</h2><button class="google-btn" id="googleBtn">Continue with Google</button><div class="divider">or</div><form id="authForm" class="form-stack"><input class="input" name="name" placeholder="Full name" required><input class="input" name="email" type="email" placeholder="Email" required>${passwordField('Password, min 8 characters','minlength="8" required')}<button class="btn" type="submit">Create account</button><div id="authMsg"></div></form>`; }
+function renderOtpForm(email){ $('#authBox').innerHTML = `<h2 class="form-title">Verify email</h2><p class="muted">Enter the OTP sent to <b>${esc(email)}</b>.</p><form id="otpForm" class="form-stack"><input class="input" name="otp" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" required><button class="btn" type="submit">Verify & continue</button><button class="btn secondary" type="button" id="resendOtp">Resend OTP</button><div id="authMsg"></div></form>`; $('#otpForm').onsubmit=(e)=>submitOtp(e,email); $('#resendOtp').onclick=async()=>{ try{ await request('/api/auth/resend-otp',{method:'POST',body:JSON.stringify({email})}); showAuthMsg('OTP sent again. Check your email.','success'); }catch(err){ showAuthMsg(err.error||'Could not resend OTP'); } }; }
+function showAuthMsg(msg,type='error'){ $('#authMsg').innerHTML = msg ? `<div class="${type==='success'?'success-box':'error'}">${esc(msg)}</div>` : ''; }
+async function submitSignup(e){ e.preventDefault(); const f=new FormData(e.target); try{ const r=await request('/api/auth/signup',{method:'POST',body:JSON.stringify(Object.fromEntries(f))}); renderAuth('verify', r.email); setTimeout(()=>showAuthMsg('OTP sent. Check your email.','success'),50); }catch(err){ showAuthMsg(err.error||'Signup failed'); } }
+async function submitSignin(e){ e.preventDefault(); const f=new FormData(e.target); try{ const r=await request('/api/auth/signin',{method:'POST',body:JSON.stringify(Object.fromEntries(f))}); state.user=r.user; await loadApp(); }catch(err){ if(err.email){ renderAuth('verify', err.email); setTimeout(()=>showAuthMsg('OTP sent. Check your email.','success'),50); } else showAuthMsg(err.error||'Sign in failed'); } }
+async function submitOtp(e,email){ e.preventDefault(); const otp=new FormData(e.target).get('otp'); try{ const r=await request('/api/auth/verify-otp',{method:'POST',body:JSON.stringify({email,otp})}); state.user=r.user; await loadApp(); }catch(err){ showAuthMsg(err.error||'OTP failed'); } }
+
+/* ─── APP ─── */
+async function loadApp(){
+  $('#authWrap').hidden=true; $('#app').hidden=false;
+  await Promise.all([loadCategories(), loadEntries(), loadAuthors(), loadDrafts()]);
+  // restore the page the user was on before refresh
+  const savedView=localStorage.getItem('im_view');
+  const validViews=['gallery','drafts','bookmarks','compose','profile','settings','admin'];
+  if(savedView && validViews.includes(savedView)){
+    if(savedView==='admin' && state.user.role!=='admin') state.view='gallery';
+    else state.view=savedView;
+  }
+  // if a new-note draft was in progress, resume it
+  if(localStorage.getItem('im_draft_title')||localStorage.getItem('im_draft_html')){
+    state.view='compose'; state.editingId=null;
+  } else if(state.view==='compose'){
+    // compose with no draft after refresh — editingId is lost, go to gallery
+    state.view='gallery';
+  }
+  renderShell(); renderPage();
+}
+async function loadAuthors(){ try{ state.authors=await request('/api/authors'); }catch(e){ state.authors=[]; } }
+async function loadEntries(){ state.entries = await request('/api/entries'); if(!state.selectedId && state.entries.length) state.selectedId=state.entries[0]._id; }
+async function loadDrafts(){ try{ state.drafts = await request('/api/drafts'); }catch(e){ state.drafts=[]; } }
+async function loadCategories(){ state.categories = await request('/api/categories'); }
+function renderShell(){
+  const nav=[['gallery','Notes Gallery'],['drafts','My Drafts'],['bookmarks','Bookmarks'],['compose','Write a Note'],['profile','My Profile'],['settings','Preferences']];
+  if(state.user.role==='admin') nav.push(['admin','User Admin']);
+  $('#nav').innerHTML = nav.map(([id,label])=>`<button class="${state.view===id?'active':''}" data-view="${id}">${label}</button>`).join('');
+  $$('#nav button').forEach(b=>b.onclick=()=>{ state.view=b.dataset.view; $('#sidebar').classList.remove('open'); renderShell(); renderPage(); });
+  $('#userCard').innerHTML = `<div class="user-line"><div class="avatar">${state.user.avatarUrl?`<img src="${esc(state.user.avatarUrl)}">`:initials(state.user.name)}</div><div style="min-width:0"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(state.user.name)}</strong><span class="role">${esc(state.user.role)}</span></div></div><button class="btn secondary small" id="logoutBtn" style="width:100%;margin-top:12px">Logout</button>`;
+  $('#logoutBtn').onclick=async()=>{ await request('/api/auth/logout',{method:'POST'}).catch(()=>{}); state.user=null; renderAuth('signin'); };
+  $('#topCreate').onclick=()=>{ state.view='compose'; state.editingId=null; renderShell(); renderPage(); };
+  $('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');
+  $('#quickTheme').onclick=()=>setTheme((document.documentElement.dataset.theme||'light')==='light'?'dark':'light');
+  updateThemeIcon();
+}
+function setTop(title){ $('#topTitle').textContent=title; }
+function renderPage(){ try{ localStorage.setItem('im_view', state.view); }catch(e){} if(state.view==='gallery') return renderGallery(); if(state.view==='drafts') return renderDrafts(); if(state.view==='bookmarks') return renderBookmarks(); if(state.view==='compose') return renderComposer(); if(state.view==='profile') return renderProfile(); if(state.view==='admin') return renderAdmin(); if(state.view==='settings') return renderSettings(); return renderGallery(); }
+function filteredEntries(){
+  let arr = state.entries.filter(e=>{
+    if(state.filter!=='all' && e.tag!==state.filter) return false;
+    if(state.authorFilter!=='all' && e.createdBy?._id!==state.authorFilter && String(e.createdBy)!==state.authorFilter) return false;
+    const q=state.query.trim().toLowerCase(); if(!q) return true;
+    return [e.title,e.tag,e.descriptionText,e.createdBy?.name].join(' ').toLowerCase().includes(q);
+  });
+  const byDate=(a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt);
+  arr.sort((a,b)=>{
+    // pinned notes always first regardless of sort mode
+    if(a.pinned&&!b.pinned) return -1;
+    if(!a.pinned&&b.pinned) return 1;
+    if(state.sort==='oldest') return new Date(a.updatedAt)-new Date(b.updatedAt);
+    if(state.sort==='title') return a.title.localeCompare(b.title);
+    if(state.sort==='category') return a.tag.localeCompare(b.tag);
+    if(state.sort==='author') return String(a.createdBy?.name||'').localeCompare(String(b.createdBy?.name||''));
+    if(state.sort==='status') return a.status.localeCompare(b.status);
+    return byDate(a,b);
+  });
+  return arr;
+}
+function colorFor(tag){ return (state.categories.find(c=>c.name===tag)||{}).color || '#0E8C7E'; }
+function isBookmarked(id){ return (state.user?.bookmarks||[]).includes(String(id)); }
+const bmIcon = `<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
+const pinIcon = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16 3a1 1 0 0 1 .707.293l4 4A1 1 0 0 1 20 9h-1v5l2 3H3l2-3V9H4a1 1 0 0 1-.707-1.707l4-4A1 1 0 0 1 8 3h8zm-4 14a2 2 0 0 0 4 0H8a2 2 0 0 0 4 0z"/></svg>`;
+
+async function togglePin(id, e){
+  e.stopPropagation();
+  try{
+    const saved=await request('/api/entries/'+id+'/pin',{method:'POST'});
+    await loadEntries(); // reload fresh sorted list from server
+    renderGallery();
+    toast(saved.pinned?'Note pinned':'Note unpinned');
+  }catch(err){ toast(err.error||'Could not pin note'); }
+}
+
+async function toggleBookmark(id, e){
+  e.stopPropagation();
+  try{
+    const r = await request('/api/bookmarks/'+id,{method:'POST'});
+    state.user.bookmarks = r.bookmarks;
+    $$('[data-bm="'+id+'"]').forEach(btn=>{
+      btn.classList.toggle('active', r.bookmarked);
+      btn.title = r.bookmarked ? 'Remove bookmark' : 'Bookmark';
+    });
+    if(state.view==='bookmarks' && !r.bookmarked){
+      const card=$('.gallery-card[data-id="'+id+'"]');
+      if(card){
+        card.style.transition='opacity .2s, transform .2s';
+        card.style.opacity='0';
+        card.style.transform='scale(0.95)';
+        setTimeout(()=>{
+          card.remove();
+          const grid=$('#galleryGrid');
+          if(grid&&!grid.children.length) grid.innerHTML='<div class="empty-state" style="grid-column:1/-1">No bookmarks yet.</div>';
+          const hero=$('.ng-hero p');
+          if(hero){ const n=state.user.bookmarks.length; hero.textContent=n+' saved note'+(n!==1?'s':''); }
+        },220);
+      }
+    }
+    toast(r.bookmarked?'Bookmarked':'Bookmark removed');
+  }catch(err){ toast(err.error||'Could not bookmark'); }
+}
+
+/* ─── EXPORT ─── */
+function exportNotePdf(e){
+  const pa=$('#printArea');
+  pa.innerHTML=`<h1>${esc(e.title)}</h1><div class="print-meta"><span>Category: ${esc(e.tag)}</span> &nbsp;·&nbsp; <span>Status: ${e.status}</span> &nbsp;·&nbsp; <span>By ${esc(e.createdBy?.name||'System')}</span> &nbsp;·&nbsp; <span>Updated ${fmtDate(e.updatedAt)}</span></div><div class="print-content">${e.description||''}</div>`;
+  pa.style.display='block';
+  window.print();
+  // restore after print dialog closes
+  setTimeout(()=>{ pa.style.display='none'; pa.innerHTML=''; }, 500);
+}
+function exportNoteTxt(e){
+  const lines=[e.title,'','Category: '+e.tag+' | Status: '+e.status,'By: '+(e.createdBy?.name||'System')+' | Updated: '+fmtDate(e.updatedAt),'','---',''];
+  const bodyText = String(e.description||'')
+    .replace(/<br\s*\/?>/gi,'\n')
+    .replace(/<\/p>/gi,'\n').replace(/<\/h[1-6]>/gi,'\n').replace(/<\/li>/gi,'\n')
+    .replace(/<[^>]+>/g,'')
+    .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/&quot;/g,'"')
+    .replace(/\n{3,}/g,'\n\n').trim();
+  lines.push(bodyText);
+  const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(e.title||'note').replace(/[^a-z0-9_\-]/gi,'_').toLowerCase()+'.txt';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ─── GALLERY VIEW ─── */
+function renderGallery(){
+  setTop('Notes Gallery');
+  const arr = filteredEntries();
+  const pg = $('#page');
+  pg.className = 'notes-gallery-page';
+  pg.innerHTML = `
+    <div class="ng-hero">
+      <h1>Notes Gallery</h1>
+      <p>Your team's shared knowledge — <b>${arr.length}</b> note${arr.length!==1?'s':''} ${state.query||state.filter!=='all'||state.authorFilter!=='all'?'matching your filters':'in the playbook'}.</p>
+    </div>
+    <div class="ng-controls">
+      <div class="ng-search"><svg class="ng-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="input" id="gSearch" placeholder="Search notes…" value="${esc(state.query)}"></div>
+      <select class="select" id="gCat" style="max-width:155px"><option value="all">All categories</option>${state.categories.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select>
+      <select class="select" id="gAuthor" style="max-width:155px"><option value="all">All authors</option>${state.authors.map(a=>`<option value="${esc(a._id)}">${esc(a.name)}</option>`).join('')}</select>
+      <select class="select" id="gSort" style="max-width:155px"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="title">A–Z</option></select>
+    </div>
+    <div class="category-strip" id="gCatStrip">
+      <button class="pill ${state.filter==='all'?'active':''}" data-cat="all">All <span>${state.entries.length}</span></button>
+      ${state.categories.map(c=>`<button class="pill ${state.filter===c.name?'active':''}" data-cat="${esc(c.name)}"><span class="dot" style="background:${c.color}"></span>${esc(c.name)}</button>`).join('')}
+    </div>
+    <div class="gallery-grid" id="galleryGrid">
+      ${arr.length ? arr.map(galleryCard).join('') : '<div class="empty-state" style="grid-column:1/-1">No notes found.</div>'}
+    </div>`;
+  $('#gSearch').oninput=e=>{ state.query=e.target.value; updateGalleryGrid(); };
+  $('#gCat').value=state.filter; $('#gCat').onchange=e=>{ state.filter=e.target.value; renderGallery(); };
+  $('#gAuthor').value=state.authorFilter; $('#gAuthor').onchange=e=>{ state.authorFilter=e.target.value; renderGallery(); };
+  $('#gSort').value=state.sort; $('#gSort').onchange=e=>{ state.sort=e.target.value; renderGallery(); };
+  $$('#gCatStrip .pill').forEach(b=>b.onclick=()=>{ state.filter=b.dataset.cat; renderGallery(); });
+  $$('.gallery-card').forEach(c=>c.onclick=e=>{ if(e.target.closest('[data-bm]')||e.target.closest('[data-pin]')) return; openNoteFs(c.dataset.id); });
+  wireGalleryBookmarks();
+  wireGalleryPins();
+}
+function updateGalleryGrid(){
+  const grid=$('#galleryGrid'); if(!grid) return;
+  const arr=filteredEntries();
+  const heroP=$('.ng-hero p');
+  if(heroP){ const filtered=state.query||state.filter!=='all'||state.authorFilter!=='all'; heroP.innerHTML=`Your team's shared knowledge — <b>${arr.length}</b> note${arr.length!==1?'s':''} ${filtered?'matching your filters':'in the playbook'}.`; }
+  grid.innerHTML=arr.length ? arr.map(galleryCard).join('') : '<div class="empty-state" style="grid-column:1/-1">No notes found.</div>';
+  $$('.gallery-card',grid).forEach(c=>c.onclick=e=>{ if(e.target.closest('[data-bm]')||e.target.closest('[data-pin]')) return; openNoteFs(c.dataset.id); });
+  wireGalleryBookmarks();
+  wireGalleryPins();
+}
+function galleryCard(e){
+  const color=colorFor(e.tag);
+  const bm=isBookmarked(e._id);
+  const pinned=!!e.pinned;
+  return `<div class="gallery-card" data-id="${e._id}" style="--bar:${color}">
+    <div class="gc-accent"></div>
+    <div class="gc-body">
+      <div class="gc-meta"><span class="gc-cat"><span class="dot" style="background:${color}"></span>${esc(e.tag)}</span><div style="display:flex;gap:6px;align-items:center"><span class="status ${e.status}">${e.status}</span></div></div>
+      <h3>${esc(e.title)}</h3>
+      <p>${esc(e.descriptionText||'Image-only note')}</p>
+      <div class="gc-meta"><span class="gc-date">${fmtDate(e.updatedAt)}</span></div>
+    </div>
+    <div class="gc-footer">
+      <div class="gc-author"><div class="avatar">${e.createdBy?.avatarUrl?`<img src="${esc(e.createdBy.avatarUrl)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:initials(e.createdBy?.name||'U')}</div><span>${esc(e.createdBy?.name||'System')}</span></div>
+      <div style="display:flex;gap:6px">
+        <button class="bm-btn ${pinned?'active':''}" data-pin="${e._id}" title="${pinned?'Unpin':'Pin note'}">${pinIcon}</button>
+        <button class="bm-btn ${bm?'active':''}" data-bm="${e._id}" title="${bm?'Remove bookmark':'Bookmark'}">${bmIcon}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function wireGalleryPins(){
+  $$('[data-pin]').forEach(btn=>btn.addEventListener('click', ev=>togglePin(btn.dataset.pin, ev)));
+}
+// wire bookmark buttons after gallery render — called after $$('.gallery-card') wiring
+function wireGalleryBookmarks(){
+  $$('[data-bm]').forEach(btn=>btn.addEventListener('click', ev=>toggleBookmark(btn.dataset.bm, ev)));
+}
+/* ─── ElevenLabs TTS ─── */
+const playIcon=`<svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>`;
+const pauseIcon=`<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
+const stopIconSvg=`<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>`;
+const skipBackIcon=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V2L7 7l5 5V8c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8zm-1 6v4l3.25 1.95-.75 1.3L10 16v-5h1z"/></svg>`;
+const skipFwdIcon=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V2l5 5-5 5V8c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8zm1 6v4l-3.25 1.95.75 1.3L14 16v-5h-1z"/></svg>`;
+const replayIcon=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>`;
+
+let elAudio=null, elSelectedVoice='EXAVITQu4vr4xnSDxMaL'; // Sarah — single fixed voice
+function ttsStop(){ if(elAudio){ elAudio.pause(); elAudio.src=''; elAudio=null; } }
+function ttsGetText(rp){ return $$('h1,h2,h3,p,li,blockquote',rp).map(el=>el.innerText).filter(Boolean).join(' ').slice(0,5000); }
+
+function setupTts(rp, text){
+  const playBtn=$('#ttsPlay',rp), pauseBtn=$('#ttsPause',rp), stopBtn=$('#ttsStopBtn',rp),
+        replayBtn=$('#ttsReplay',rp), backBtn=$('#ttsBack',rp), fwdBtn=$('#ttsFwd',rp),
+        progress=$('#ttsProgress',rp), timeEl=$('#ttsTime',rp);
+  const fmtTime=s=>{ s=Math.floor(s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+
+  async function start(seekTo=0){
+    ttsStop();
+    playBtn.style.display='none'; pauseBtn.style.display='';
+    if(progress) progress.style.width='0%';
+    try{
+      const resp=await fetch('/api/tts/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voiceId:elSelectedVoice})});
+      if(!resp.ok){ const e=await resp.json(); toast(e.error||'TTS failed'); playBtn.style.display=''; pauseBtn.style.display='none'; return; }
+      const blob=await resp.blob();
+      const url=URL.createObjectURL(blob);
+      elAudio=new Audio(url);
+      if(seekTo) elAudio.currentTime=seekTo;
+      elAudio.ontimeupdate=()=>{ if(elAudio.duration && progress) progress.style.width=Math.round(elAudio.currentTime/elAudio.duration*100)+'%'; if(timeEl) timeEl.textContent=fmtTime(elAudio.currentTime); };
+      elAudio.onended=()=>{ ttsStop(); playBtn.style.display=''; pauseBtn.style.display='none'; if(progress) progress.style.width='0%'; if(timeEl) timeEl.textContent='0:00'; };
+      elAudio.play();
+    }catch(e){ toast('Could not load audio'); playBtn.style.display=''; pauseBtn.style.display='none'; }
+  }
+
+  playBtn.onclick=()=>start(0);
+  if(replayBtn) replayBtn.onclick=()=>start(0);
+  pauseBtn.onclick=()=>{
+    if(!elAudio) return;
+    if(elAudio.paused){ elAudio.play(); pauseBtn.innerHTML=pauseIcon; }
+    else{ elAudio.pause(); pauseBtn.innerHTML=playIcon; }
+  };
+  if(stopBtn) stopBtn.onclick=()=>{ ttsStop(); playBtn.style.display=''; pauseBtn.style.display='none'; if(progress) progress.style.width='0%'; };
+  if(backBtn) backBtn.onclick=()=>{ if(elAudio) elAudio.currentTime=Math.max(0,elAudio.currentTime-10); };
+  if(fwdBtn) fwdBtn.onclick=()=>{ if(elAudio) elAudio.currentTime=Math.min(elAudio.duration||0,elAudio.currentTime+10); };
+}
+
+function openNoteFs(id){
+  const e = state.entries.find(x=>x._id===id) || state.drafts.find(x=>x._id===id); if(!e) return;
+  state.readingId = id;
+  const color = colorFor(e.tag);
+  const bm = isBookmarked(e._id);
+
+  ttsStop();
+  $('#app').hidden = true;
+
+  const rp = $('#readPage');
+  rp.innerHTML = `
+    <div class="read-topbar">
+      <button class="read-back-btn" id="readBackBtn">← Back</button>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="pill" style="padding:3px 10px"><span class="dot" style="background:${color}"></span>${esc(e.tag)}</span>
+        <span class="status ${e.status}">${e.status}</span>
+      </div>
+      <div class="read-topbar-actions">
+        <button class="bm-btn ${bm?'active':''}" data-bm="${e._id}" title="${bm?'Remove bookmark':'Bookmark'}" style="width:36px;height:36px">${bmIcon}</button>
+        <button class="btn secondary small" id="readExportPdf" title="Export as PDF">⬇ PDF</button>
+        <button class="btn secondary small" id="readExportTxt" title="Export as Text">⬇ TXT</button>
+        ${e.canEdit?`<button class="btn secondary small" id="readEditBtn">Edit</button>`:''}
+        ${e.canDelete?`<button class="btn danger small" id="readDelBtn">Delete</button>`:''}
+      </div>
+    </div>
+    <div class="read-body">
+      <h1>${esc(e.title)}</h1>
+      <div class="read-meta">
+        <span>By ${esc(e.createdBy?.name||'System')}</span>
+        <span>Updated ${fmtDate(e.updatedAt)}</span>
+      </div>
+      <div class="tts-bar" style="margin-bottom:32px">
+        <span class="tts-listen-label">🎧 Listen</span>
+        <button class="tts-btn" id="ttsPlay" title="Play">${playIcon}</button>
+        <button class="tts-btn" id="ttsPause" title="Pause / Resume" style="display:none">${pauseIcon}</button>
+        <button class="tts-btn ghost" id="ttsBack" title="Back 10 seconds"><span class="tts-skip">−10</span></button>
+        <button class="tts-btn ghost" id="ttsFwd" title="Forward 10 seconds"><span class="tts-skip">+10</span></button>
+        <button class="tts-btn ghost" id="ttsReplay" title="Replay from start">${replayIcon}</button>
+        <button class="tts-btn ghost" id="ttsStopBtn" title="Stop">${stopIconSvg}</button>
+        <span class="tts-time" id="ttsTime">0:00</span>
+        <div class="tts-progress"><div class="tts-progress-inner" id="ttsProgress"></div></div>
+      </div>
+      <div class="read-content ql-editor">${e.description||'<p>No content</p>'}</div>
+    </div>`;
+  rp.classList.add('show');
+  window.scrollTo(0,0);
+
+  const ttsText = ttsGetText(rp);
+  setupTts(rp, ttsText);
+
+  $('#readBackBtn').onclick = closeReadPage;
+
+  // bookmark button in read page
+  const bmBtn=$('[data-bm]',rp);
+  if(bmBtn) bmBtn.addEventListener('click', ev=>toggleBookmark(bmBtn.dataset.bm, ev));
+
+  $('#readExportPdf',rp).onclick=()=>exportNotePdf(e);
+  $('#readExportTxt',rp).onclick=()=>exportNoteTxt(e);
+
+  const editBtn=$('#readEditBtn',rp);
+  if(editBtn) editBtn.onclick=()=>{ closeReadPage(); state.view='compose'; state.editingId=e._id; renderShell(); renderPage(); };
+  const delBtn=$('#readDelBtn',rp);
+  if(delBtn) delBtn.onclick=async()=>{ if(!confirm('Delete this note permanently?')) return; try{ await request('/api/entries/'+e._id,{method:'DELETE'}); await Promise.all([loadEntries(),loadAuthors(),loadDrafts()]); closeReadPage(); toast('Note deleted'); renderPage(); }catch(err){ toast(err.error||'Delete failed'); } };
+  $$('.read-content img', rp).forEach(img=>img.onclick=()=>openLightbox(img.src));
+  $$('.read-content a', rp).forEach(a=>{ a.target='_blank'; a.rel='noopener noreferrer'; });
+}
+
+function closeReadPage(){
+  ttsStop();
+  const rp=$('#readPage');
+  rp.classList.remove('show');
+  rp.innerHTML='';
+  state.readingId=null;
+  $('#app').hidden=false;
+}
+
+/* ─── BOOKMARKS VIEW ─── */
+function renderBookmarks(){
+  setTop('Bookmarks');
+  $('#page').className='notes-gallery-page';
+  const ids=state.user?.bookmarks||[];
+  const arr=state.entries.filter(e=>ids.includes(String(e._id)));
+  $('#page').innerHTML=`
+    <div class="ng-hero"><h1>Bookmarks</h1><p>${arr.length} saved note${arr.length!==1?'s':''}</p></div>
+    <div class="gallery-grid">${arr.length?arr.map(galleryCard).join(''):'<div class="empty-state" style="grid-column:1/-1">No bookmarks yet. Click the bookmark icon on any note card.</div>'}</div>`;
+  $$('.gallery-card').forEach(c=>c.onclick=e=>{ if(e.target.closest('[data-bm]')||e.target.closest('[data-pin]')) return; openNoteFs(c.dataset.id); });
+  wireGalleryBookmarks();
+  wireGalleryPins();
+}
+
+/* ─── DRAFTS VIEW (private to creator) ─── */
+function draftCard(e){
+  const color=colorFor(e.tag);
+  return `<div class="gallery-card" data-id="${e._id}" style="--bar:${color}">
+    <div class="gc-accent"></div>
+    <div class="gc-body">
+      <div class="gc-meta"><span class="gc-cat"><span class="dot" style="background:${color}"></span>${esc(e.tag)}</span><span class="status draft">Draft</span></div>
+      <h3>${esc(e.title||'Untitled draft')}</h3>
+      <p>${esc(e.descriptionText||'Empty draft')}</p>
+      <div class="gc-meta"><span class="gc-date">Last edited ${fmtDate(e.updatedAt)}</span></div>
+    </div>
+    <div class="gc-footer">
+      <button class="btn secondary small" data-draft-edit="${e._id}">Edit</button>
+      <div style="display:flex;gap:6px">
+        <button class="btn small" data-draft-publish="${e._id}">Publish</button>
+        <button class="btn danger small" data-draft-del="${e._id}">Delete</button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderDrafts(){
+  setTop('My Drafts');
+  $('#page').className='notes-gallery-page';
+  const arr=[...state.drafts].sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt));
+  $('#page').innerHTML=`
+    <div class="ng-hero"><h1>My Drafts</h1><p>Private to you — <b>${arr.length}</b> draft${arr.length!==1?'s':''}. Only you can see, edit, publish or delete these.</p></div>
+    <div class="gallery-grid">${arr.length?arr.map(draftCard).join(''):'<div class="empty-state" style="grid-column:1/-1">No drafts yet. Use <b>Write a Note</b> and choose <b>Save Draft</b> to keep work private until you publish.</div>'}</div>`;
+  $$('[data-draft-edit]').forEach(b=>b.onclick=()=>{ state.editingId=b.dataset.draftEdit; state.view='compose'; renderShell(); renderPage(); });
+  $$('[data-draft-del]').forEach(b=>b.onclick=async()=>{ if(!confirm('Delete this draft permanently?')) return; try{ await request('/api/entries/'+b.dataset.draftDel,{method:'DELETE'}); await loadDrafts(); toast('Draft deleted'); renderDrafts(); }catch(err){ toast(err.error||'Could not delete draft'); } });
+  $$('[data-draft-publish]').forEach(b=>b.onclick=async()=>publishDraft(b.dataset.draftPublish));
+  $$('.gallery-card').forEach(c=>c.onclick=e=>{ if(e.target.closest('button')) return; state.editingId=c.dataset.id; state.view='compose'; renderShell(); renderPage(); });
+}
+async function publishDraft(id){
+  const d=state.drafts.find(x=>x._id===id); if(!d) return;
+  if(!d.title || !d.title.trim()) return toast('Add a title before publishing — open the draft to edit.');
+  try{
+    await request('/api/entries/'+id,{method:'PUT',body:JSON.stringify({title:d.title,tag:d.tag,description:d.description,status:'published'})});
+    await Promise.all([loadEntries(), loadAuthors(), loadDrafts()]);
+    toast('Draft published'); state.view='gallery'; renderShell(); renderPage();
+  }catch(err){ toast(err.error||'Could not publish draft'); }
+}
+
+/* ─── PROFILE PAGE ─── */
+function renderProfile(){
+  setTop('My Profile');
+  $('#page').className='page';
+  const u=state.user;
+  $('#page').innerHTML=`
+    <div class="profile-wrap">
+      <h1 style="font-family:'Space Grotesk';font-size:28px;margin:0 0 24px">My Profile</h1>
+      <div class="profile-avatar-row">
+        <div class="profile-avatar-big" id="profileAvatarPreview">
+          ${u.avatarUrl?`<img src="${esc(u.avatarUrl)}" id="profileAvatarImg">`:`<span id="profileAvatarInitials">${initials(u.name)}</span>`}
+        </div>
+        <div>
+          <button class="btn secondary small" id="changeAvatarBtn">Change photo</button>
+          <input type="file" id="avatarFileInput" accept="image/*" style="display:none">
+          <p class="muted" style="font-size:12px;margin:6px 0 0">JPG, PNG, GIF · max 4MB</p>
+        </div>
+      </div>
+      <div class="profile-form">
+        <div class="profile-field"><label>Full name</label><input class="input" id="profileName" value="${esc(u.name)}" maxlength="100"></div>
+        <div class="profile-field"><label>Email</label><div class="profile-read">${esc(u.email)}</div></div>
+        <div class="profile-field"><label>Role</label><div class="profile-read"><span class="role">${esc(u.role)}</span></div></div>
+        <div class="profile-field"><label>Member since</label><div class="profile-read">${fmtDate(u.createdAt)}</div></div>
+        <div class="profile-field"><label>Bio</label><textarea class="input" id="profileBio" rows="3" placeholder="Tell the team a little about yourself…" style="resize:vertical">${esc(u.bio||'')}</textarea></div>
+        <button class="btn" id="saveProfileBtn">Save changes</button>
+        <div id="profileMsg"></div>
+      </div>
+    </div>`;
+
+  $('#changeAvatarBtn').onclick=()=>$('#avatarFileInput').click();
+  $('#avatarFileInput').onchange=e=>{
+    const file=e.target.files[0]; if(!file) return;
+    if(file.size>4*1024*1024) return toast('Image must be under 4MB');
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const prev=$('#profileAvatarPreview');
+      prev.innerHTML=`<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+      prev.dataset.newAvatar=ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // click avatar to view full screen
+  $('#profileAvatarPreview').style.cursor='pointer';
+  $('#profileAvatarPreview').onclick=()=>{ const src=u.avatarUrl||$('#profileAvatarPreview').dataset.newAvatar; if(src) openLightbox(src); };
+
+  $('#saveProfileBtn').onclick=async()=>{
+    const bio=$('#profileBio').value;
+    const newName=$('#profileName').value.trim();
+    const newAvatar=$('#profileAvatarPreview').dataset.newAvatar||'';
+    const body={bio, name: newName};
+    if(newAvatar) body.avatarUrl=newAvatar;
+    try{
+      const r=await request('/api/profile',{method:'PUT',body:JSON.stringify(body)});
+      state.user={...state.user,...r.user};
+      renderShell(); // refresh user card in sidebar
+      $('#profileMsg').innerHTML=`<div class="success-box">Profile saved!</div>`;
+      setTimeout(()=>{ const m=$('#profileMsg'); if(m) m.innerHTML=''; },2500);
+    }catch(err){ $('#profileMsg').innerHTML=`<div class="error">${esc(err.error||'Could not save')}</div>`; }
+  };
+}
+
+/* ─── NOTES LIST VIEW ─── */
+function renderNotes(){ setTop('Playbook Notes');
+  $('#page').className='page';
+  const arr=filteredEntries(); const selected=state.entries.find(e=>e._id===state.selectedId) || arr[0]; if(selected) state.selectedId=selected._id;
+  $('#page').innerHTML = `<section class="hero"><div><h1>Interscale Playbook</h1><p>Search, read, draft, and publish internal fixes. Notes are permission-controlled by role.</p></div><button class="btn" id="createHero">+ Create Playbook Item</button></section>
+  <div class="toolbar"><input class="input" id="search" placeholder="Search notes, authors, categories…" value="${esc(state.query)}"><select class="select" id="statusFilter"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Drafts</option></select><select class="select" id="sort"><option value="newest">Newest updated</option><option value="oldest">Oldest updated</option><option value="title">Title A-Z</option><option value="category">Category</option><option value="author">User entered</option><option value="status">Status</option></select><select class="select" id="catSelect"><option value="all">All categories</option>${state.categories.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select></div>
+  <div class="category-strip"><button class="pill ${state.filter==='all'?'active':''}" data-cat="all">All <span>${state.entries.length}</span></button>${state.categories.map(c=>`<button class="pill ${state.filter===c.name?'active':''}" data-cat="${esc(c.name)}"><span class="dot" style="background:${c.color}"></span>${esc(c.name)}</button>`).join('')}</div>
+  <div class="layout"><div class="notes-list" id="notesList">${arr.length?arr.map(noteCard).join(''):`<div class="empty-state">No notes found.</div>`}</div><article class="reader" id="reader">${selected?readerHtml(selected):readerEmpty()}</article></div>`;
+  $('#createHero').onclick=()=>{ state.view='compose'; state.editingId=null; renderShell(); renderPage(); };
+  $('#search').oninput=e=>{ state.query=e.target.value; renderNotes(); };
+  $('#statusFilter').value=state.status; $('#statusFilter').onchange=e=>{ state.status=e.target.value; renderNotes(); };
+  $('#sort').value=state.sort; $('#sort').onchange=e=>{ state.sort=e.target.value; renderNotes(); };
+  $('#catSelect').value=state.filter; $('#catSelect').onchange=e=>{ state.filter=e.target.value; renderNotes(); };
+  $$('.category-strip .pill').forEach(b=>b.onclick=()=>{ state.filter=b.dataset.cat; renderNotes(); });
+  $$('.note-card').forEach(c=>c.onclick=()=>{ state.selectedId=c.dataset.id; renderNotes(); });
+  wireReaderActions(selected);
+}
+function noteCard(e){ return `<div class="note-card ${state.selectedId===e._id?'active':''}" data-id="${e._id}" style="--bar:${colorFor(e.tag)}"><h3>${esc(e.title)}</h3><p>${esc(e.descriptionText||'Image-only note')}</p><div class="note-meta"><span class="pill" style="padding:3px 8px"><span class="dot" style="background:${colorFor(e.tag)}"></span>${esc(e.tag)}</span><span class="status ${e.status}">${e.status}</span><span>By ${esc(e.createdBy?.name||'System')}</span><span>${fmtDate(e.updatedAt)}</span></div></div>`; }
+function readerEmpty(){ return `<div class="reader-empty"><div><h2>Select a note</h2><p>Choose any playbook item from the left.</p></div></div>`; }
+function readerHtml(e){ return `<div class="reader-head"><div class="reader-head-top"><div><span class="pill"><span class="dot" style="background:${colorFor(e.tag)}"></span>${esc(e.tag)}</span> <span class="status ${e.status}">${e.status}</span><h2>${esc(e.title)}</h2><div class="note-meta"><span>Created by ${esc(e.createdBy?.name||'System')}</span><span>Updated ${fmtDate(e.updatedAt)}</span></div></div><div class="reader-actions">${e.canEdit?'<button class="btn secondary small" id="editNote">Edit</button>':''}${e.canDelete?'<button class="btn danger small" id="deleteNote">Delete</button>':''}<button class="btn secondary small" id="openFsReader">Full screen</button></div></div></div><div class="document ql-editor">${e.description||'<p>No description</p>'}</div>`; }
+function wireReaderActions(e){ if(!e) return; const edit=$('#editNote'); if(edit) edit.onclick=()=>{ state.view='compose'; state.editingId=e._id; renderShell(); renderPage(); }; const del=$('#deleteNote'); if(del) del.onclick=async()=>{ if(!confirm('Delete this note permanently?')) return; try{ await request('/api/entries/'+e._id,{method:'DELETE'}); state.entries=state.entries.filter(x=>x._id!==e._id); state.selectedId=state.entries[0]?._id||null; toast('Note deleted'); renderNotes(); }catch(err){ toast(err.error||'Delete failed'); } }; const fs=$('#openFsReader'); if(fs) fs.onclick=()=>openNoteFs(e._id); $$('.document img').forEach(img=>img.onclick=()=>openLightbox(img.src)); }
+function openLightbox(src){ $('#lightboxImg').src=src; $('#lightbox').classList.add('show'); }
+$('#lightbox').onclick=()=>$('#lightbox').classList.remove('show');
+
+/* ─── COMPOSER ─── */
+/* ─── Advanced text color picker (swatches + native picker + hex input) ─── */
+let colorPickerEl=null;
+function openAdvancedColorPicker(q, btn){
+  if(colorPickerEl){ colorPickerEl.remove(); colorPickerEl=null; }
+  const savedRange = q.getSelection(true);
+  const presets=['#172033','#475569','#94a3b8','#ffffff','#000000','#c23b31','#ea580c','#d97706','#b7791f','#ca8a04','#15803d','#11845b','#0e8c7e','#0891b2','#2563eb','#4f46e5','#7c3aed','#9333ea','#db2777','#e11d48'];
+  let cur=(savedRange && q.getFormat(savedRange).color) || '#0e8c7e';
+  if(!/^#[0-9a-f]{6}$/i.test(cur)) cur='#0e8c7e';
+  const pop=document.createElement('div');
+  pop.className='color-pop';
+  pop.innerHTML=`
+    <div class="color-pop-head">Text colour</div>
+    <div class="color-pop-swatches">${presets.map(c=>`<button class="color-sw" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('')}</div>
+    <div class="color-pop-preview"><span class="cp-chip" id="cpChip" style="background:${cur}"></span><span class="cp-sample" id="cpSample" style="color:${cur}">Sample text</span></div>
+    <div class="color-pop-custom">
+      <label class="cp-native-wrap" title="Pick a colour"><input type="color" id="cpNative" value="${cur}"></label>
+      <input type="text" id="cpHex" class="input" value="${cur}" maxlength="7" placeholder="#RRGGBB" spellcheck="false">
+      <button class="btn small" id="cpApply">Apply</button>
+    </div>
+    <button class="color-pop-clear" id="cpClear">✕ Remove colour</button>`;
+  document.body.appendChild(pop);
+  colorPickerEl=pop;
+  const r=btn.getBoundingClientRect();
+  pop.style.left=Math.max(8,Math.min(r.left, window.innerWidth-pop.offsetWidth-12))+'px';
+  pop.style.top=(r.bottom+8)+'px';
+
+  const native=pop.querySelector('#cpNative'), hex=pop.querySelector('#cpHex'),
+        chip=pop.querySelector('#cpChip'), sample=pop.querySelector('#cpSample');
+  const normalize=v=>{ v=String(v||'').trim(); if(v[0]!=='#') v='#'+v; if(/^#[0-9a-f]{3}$/i.test(v)) v='#'+v.slice(1).split('').map(x=>x+x).join(''); return v; };
+  const preview=v=>{ if(/^#[0-9a-f]{6}$/i.test(v)){ chip.style.background=v; sample.style.color=v; } };
+  const close=()=>{ if(colorPickerEl){ colorPickerEl.remove(); colorPickerEl=null; } document.removeEventListener('mousedown',outside,true); };
+  const apply=v=>{ v=normalize(v); if(!/^#[0-9a-f]{6}$/i.test(v)) return toast('Enter a valid hex colour like #1a2b3c'); if(savedRange) q.setSelection(savedRange.index,savedRange.length,'silent'); q.format('color',v,'user'); close(); };
+
+  native.oninput=()=>{ hex.value=native.value; preview(native.value); };
+  hex.oninput=()=>{ const v=normalize(hex.value); preview(v); if(/^#[0-9a-f]{6}$/i.test(v)) native.value=v; };
+  hex.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); apply(hex.value); } };
+  pop.querySelectorAll('.color-sw').forEach(b=>b.onclick=()=>apply(b.dataset.c));
+  pop.querySelector('#cpApply').onclick=()=>apply(hex.value);
+  pop.querySelector('#cpClear').onclick=()=>{ if(savedRange) q.setSelection(savedRange.index,savedRange.length,'silent'); q.format('color',false,'user'); close(); };
+  function outside(e){ if(!pop.contains(e.target) && !btn.contains(e.target)) close(); }
+  setTimeout(()=>document.addEventListener('mousedown',outside,true),0);
+}
+
+function renderComposer(){ const edit=state.entries.find(e=>e._id===state.editingId)||state.drafts.find(e=>e._id===state.editingId); setTop(edit?'Edit Note':'Write a Note');
+  const alreadyPublished = edit?.status === 'published';
+  $('#page').className='page';
+  $('#page').innerHTML = `<div class="composer"><div class="composer-head" style="display:flex;align-items:flex-start;gap:16px"><button class="read-back-btn" id="composeBackBtn" style="margin-top:4px;flex-shrink:0">← Back</button><div><h1>${edit?'Edit Note':'Write a New Note'}</h1><p class="muted">Use headings, bold text, bullets, numbered steps, quotes, links, alignment, and inline images.${alreadyPublished?' This note is published — edits go live immediately.':' Save as draft or publish when ready.'}</p></div></div><div class="composer-body"><div class="composer-grid"><div><label class="muted"><b>Title</b></label><input class="input" id="noteTitle" value="${esc(edit?.title||'')}"></div><div><label class="muted"><b>Category</b></label><select class="select" id="noteCat">${state.categories.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select></div></div><div class="category-create"><input class="input" id="newCat" placeholder="Create category"><button class="btn secondary" id="addCat">Add Category</button></div><div class="editor-card"><div id="editor"></div></div><div id="wc" style="text-align:right;font-size:12px;color:var(--muted);font-weight:700;padding:6px 4px 0">0 words · 0 characters</div></div><div class="composer-foot"><button class="btn secondary" id="cancelCompose">Cancel</button>${alreadyPublished?'':`<button class="btn secondary" id="saveDraft">Save Draft</button>`}<button class="btn" id="publishNote">${alreadyPublished?'Save Changes':'Publish'}</button></div></div>`;
+  $('#noteCat').value = edit?.tag || state.categories[0]?.name || 'General';
+  quill = new Quill('#editor', { theme:'snow', placeholder:'Write the complete playbook item here…', modules:{ history:{ delay:400, maxStack:100, userOnly:true }, toolbar:{ container:[[{header:[1,2,3,4,false]}],['bold','italic','underline','strike','blockquote'],['textcolor'],[{list:'ordered'},{list:'bullet'}],[{align:[]}],['link','image'],['undo','redo']], handlers:{ image:()=>chooseImageForQuill(), undo(){ this.quill.history.undo(); }, redo(){ this.quill.history.redo(); }, textcolor(){ openAdvancedColorPicker(this.quill, this.container.querySelector('.ql-textcolor')); },
+    link(value){ if(value){ let url=prompt('Enter URL:','https://'); if(!url) return; if(url&&!/^https?:\/\//i.test(url)) url='https://'+url; const range=this.quill.getSelection(); if(range) this.quill.formatText(range.index,range.length,'link',url); }else{ this.quill.format('link',false); } }
+    } } } });
+  // style undo/redo buttons
+  $$('.ql-undo,.ql-redo', $('#editor').closest('.editor-card')).forEach(btn=>{ btn.innerHTML = btn.classList.contains('ql-undo') ? '↩' : '↪'; btn.style.cssText='font-size:16px;width:28px;padding:0'; });
+  // style the custom text-color button (an "A" with a colored underline)
+  const tcBtn=$('.ql-textcolor', $('#editor').closest('.editor-card'));
+  if(tcBtn){ tcBtn.innerHTML='<svg viewBox="0 0 18 18"><path d="M4.5 13.5 L9 4 L13.5 13.5 M6.2 10 H11.8" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><rect class="tc-bar" x="3.5" y="15" width="11" height="2.4" rx="1" fill="#0e8c7e"></rect></svg>'; tcBtn.title='Text color'; }
+  quill.root.innerHTML = edit?.description || '';
+  function updateWc(){ const text=quill.getText().trim(); const words=text?text.split(/\s+/).filter(Boolean).length:0; const chars=Math.max(0,quill.getText().length-1); const el=$('#wc'); if(el) el.textContent=`${words} word${words!==1?'s':''} · ${chars} character${chars!==1?'s':''}`; }
+  // restore draft from localStorage for new notes
+  if(!edit){
+    const dt=localStorage.getItem('im_draft_title'), dh=localStorage.getItem('im_draft_html'), dc=localStorage.getItem('im_draft_cat');
+    if(dt||dh){ if(dt) $('#noteTitle').value=dt; if(dh) quill.root.innerHTML=dh; if(dc && state.categories.find(c=>c.name===dc)) $('#noteCat').value=dc; }
+  }
+  let _draftTimer=null;
+  function autosaveDraft(){ if(edit) return; clearTimeout(_draftTimer); _draftTimer=setTimeout(()=>{ localStorage.setItem('im_draft_title',$('#noteTitle').value); localStorage.setItem('im_draft_html',quill.root.innerHTML); localStorage.setItem('im_draft_cat',$('#noteCat').value); },500); }
+  $('#noteTitle').oninput=autosaveDraft;
+  $('#noteCat').onchange=autosaveDraft;
+  quill.on('text-change',()=>{ updateWc(); autosaveDraft(); }); updateWc();
+  $('#addCat').onclick=addCategoryFromComposer;
+  $('#composeBackBtn').onclick=()=>{ if(!edit) clearDraftStorage(); state.view='gallery'; renderShell(); renderPage(); };
+  $('#cancelCompose').onclick=()=>{ if(!edit) clearDraftStorage(); state.view='gallery'; renderShell(); renderPage(); };
+  const draftBtn=$('#saveDraft'); if(draftBtn) draftBtn.onclick=()=>saveNote('draft');
+  $('#publishNote').onclick=()=>saveNote('published');
+}
+async function addCategoryFromComposer(){ const name=$('#newCat').value.trim(); if(!name) return; try{ const c=await request('/api/categories',{method:'POST',body:JSON.stringify({name})}); await loadCategories(); const sel=$('#noteCat'); sel.innerHTML=state.categories.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}</option>`).join(''); sel.value=c.name; $('#newCat').value=''; toast('Category added'); }catch(err){ toast(err.error||'Category failed'); } }
+function clearDraftStorage(){ ['im_draft_title','im_draft_html','im_draft_cat'].forEach(k=>localStorage.removeItem(k)); }
+async function saveNote(status){ const title=$('#noteTitle').value.trim(); const tag=$('#noteCat').value; const description=quill.root.innerHTML; if(!title) return toast('Title is required'); if(!quill.getText().trim() && !/<img\b/i.test(description)) return toast('Description is required'); const body=JSON.stringify({title,tag,description,status}); try{ let saved; if(state.editingId) saved=await request('/api/entries/'+state.editingId,{method:'PUT',body}); else saved=await request('/api/entries',{method:'POST',body}); clearDraftStorage(); await Promise.all([loadEntries(), loadAuthors(), loadDrafts()]); state.selectedId=saved._id; state.view=(status==='draft'?'drafts':'gallery'); state.editingId=null; toast(status==='draft'?'Draft saved':'Note published'); renderShell(); renderPage(); }catch(err){ toast(err.error||'Could not save note'); } }
+
+/* ─── IMAGE HANDLING ─── */
+async function chooseImageForQuill(){
+  const input=document.createElement('input'); input.type='file'; input.accept='image/*';
+  input.onchange=()=>{
+    const file=input.files[0]; if(!file) return;
+    // Always open the crop/edit dialog first
+    openCropper(file, async(dataUrl)=>{
+      try{
+        const up=await uploadImage(dataUrl, file.name);
+        const range=quill.getSelection(true);
+        quill.insertEmbed(range.index,'image',up.url,'user');
+        quill.insertText(range.index+1,'\n','user');
+        quill.setSelection(range.index+2,0);
+      }catch(e){ toast('Could not upload image'); }
+    });
+  };
+  input.click();
+}
+async function uploadImage(dataUrl, filename){ return request('/api/images',{method:'POST',body:JSON.stringify({data:dataUrl,filename})}); }
+
+/* Image resize with drag handles */
+let resizingImg=null, resizeDir='', resizeStartX=0, resizeStartY=0, resizeStartW=0, resizeStartH=0, resizeNaturalRatio=1;
+const resizerEl=$('#imgResizer');
+
+function positionResizer(img){
+  const r=img.getBoundingClientRect();
+  resizerEl.style.cssText=`display:block;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:99;border-radius:4px;pointer-events:none;border:2px solid var(--brand)`;
+  $$('.rh',resizerEl).forEach(h=>h.style.pointerEvents='all');
+}
+function hideResizer(){ resizerEl.style.display='none'; resizingImg=null; activeImage=null; }
+
+$$('.rh',resizerEl).forEach(h=>{
+  h.addEventListener('mousedown',e=>{
+    e.preventDefault(); e.stopPropagation();
+    if(!activeImage) return;
+    resizingImg=activeImage;
+    resizeDir=h.dataset.dir;
+    resizeStartX=e.clientX; resizeStartY=e.clientY;
+    resizeStartW=resizingImg.offsetWidth || resizingImg.naturalWidth || 200;
+    resizeStartH=resizingImg.offsetHeight || resizingImg.naturalHeight || 150;
+    resizeNaturalRatio=resizeStartW/Math.max(resizeStartH,1);
+    document.addEventListener('mousemove',onResizeMove);
+    document.addEventListener('mouseup',onResizeUp,{once:true});
+  });
+});
+
+function onResizeMove(e){
+  if(!resizingImg) return;
+  const dx=e.clientX-resizeStartX, dy=e.clientY-resizeStartY;
+  const dir=resizeDir;
+  let newW=resizeStartW;
+
+  // Horizontal-only handles: width changes, height stays fixed
+  if(dir==='e'){ newW=Math.max(40,resizeStartW+dx); resizingImg.style.width=newW+'px'; resizingImg.style.height=resizeStartH+'px'; }
+  else if(dir==='w'){ newW=Math.max(40,resizeStartW-dx); resizingImg.style.width=newW+'px'; resizingImg.style.height=resizeStartH+'px'; }
+  // Corner handles: maintain aspect ratio
+  else if(dir==='se'||dir==='ne'){ newW=Math.max(40,resizeStartW+dx); resizingImg.style.width=newW+'px'; resizingImg.style.height=Math.round(newW/resizeNaturalRatio)+'px'; }
+  else if(dir==='sw'||dir==='nw'){ newW=Math.max(40,resizeStartW-dx); resizingImg.style.width=newW+'px'; resizingImg.style.height=Math.round(newW/resizeNaturalRatio)+'px'; }
+  // Vertical-only handles
+  else if(dir==='s'){ const newH=Math.max(30,resizeStartH+dy); resizingImg.style.height=newH+'px'; }
+  else if(dir==='n'){ const newH=Math.max(30,resizeStartH-dy); resizingImg.style.height=newH+'px'; }
+
+  positionResizer(resizingImg);
+}
+function onResizeUp(){ document.removeEventListener('mousemove',onResizeMove); resizingImg=null; }
+
+/* Image drag-to-reposition (change float/alignment) */
+let draggingImg=null, dragStartX=0, dragStartY=0, dragMoved=false;
+document.addEventListener('mousedown', e=>{
+  const img=e.target.closest('.ql-editor img');
+  if(!img || !quill || !$('#editor')?.contains(img)) return;
+  if(e.target.closest('#imgResizer')) return;
+  draggingImg=img; dragStartX=e.clientX; dragStartY=e.clientY; dragMoved=false;
+  img.style.cursor='grabbing'; img.style.opacity='0.7';
+});
+document.addEventListener('mousemove', e=>{
+  if(!draggingImg) return;
+  const dx=Math.abs(e.clientX-dragStartX), dy=Math.abs(e.clientY-dragStartY);
+  if(dx>6||dy>6) dragMoved=true;
+  if(!dragMoved) return;
+  // Show drop-zone hint based on horizontal position relative to editor
+  const editor=$('.ql-editor');
+  if(!editor) return;
+  const er=editor.getBoundingClientRect();
+  const relX=(e.clientX-er.left)/er.width;
+  draggingImg.style.float = relX<0.33 ? 'left' : relX>0.67 ? 'right' : 'none';
+  draggingImg.style.margin = relX<0.33 ? '8px 16px 8px 0' : relX>0.67 ? '8px 0 8px 16px' : '8px auto';
+  draggingImg.style.display = relX>=0.33&&relX<=0.67 ? 'block' : '';
+});
+document.addEventListener('mouseup', e=>{
+  if(!draggingImg) return;
+  draggingImg.style.cursor=''; draggingImg.style.opacity='';
+  if(dragMoved) positionResizer(draggingImg);
+  draggingImg=null; dragMoved=false;
+});
+
+/* Image right-click context menu */
+document.addEventListener('click', e=>{
+  const img=e.target.closest('.ql-editor img');
+  const ctx=$('#imageCtxMenu');
+  if(img && quill && $('#editor')?.contains(img)){
+    activeImage=img;
+    positionResizer(img);
+    ctx.classList.remove('show');
+    return;
+  }
+  if(!e.target.closest('#imageCtxMenu') && !e.target.closest('#imgResizer')){ ctx.classList.remove('show'); if(!e.target.closest('.ql-editor img')) hideResizer(); }
+});
+document.addEventListener('contextmenu', e=>{
+  const img=e.target.closest('.ql-editor img');
+  if(img && quill && $('#editor')?.contains(img)){
+    e.preventDefault(); activeImage=img; positionResizer(img);
+    const ctx=$('#imageCtxMenu');
+    ctx.innerHTML=`<button id="ctxCrop">Crop image</button><button id="ctxRemove" style="color:var(--danger)">Remove image</button>`;
+    ctx.style.left=Math.min(e.clientX,window.innerWidth-160)+'px';
+    ctx.style.top=Math.min(e.clientY+4,window.innerHeight-100)+'px';
+    ctx.classList.add('show');
+    $('#ctxRemove').onclick=()=>{ activeImage.remove(); hideResizer(); ctx.classList.remove('show'); };
+    $('#ctxCrop').onclick=async()=>{ ctx.classList.remove('show'); const src=activeImage.src; try{ const blob=await fetch(src,{credentials:'include'}).then(r=>r.blob()); const file=new File([blob],'edit.jpg',{type:blob.type||'image/jpeg'}); openCropper(file,async(dataUrl)=>{ const up=await uploadImage(dataUrl,'edited.jpg'); activeImage.src=up.url; }); }catch(err){ toast('Could not crop image'); } };
+  }
+});
+// reposition resizer on scroll/resize
+window.addEventListener('scroll',()=>{ if(activeImage) positionResizer(activeImage); },true);
+window.addEventListener('resize',()=>{ if(activeImage) positionResizer(activeImage); });
+
+function openCropper(fileOrUrl, onDone){
+  const modal=$('#cropModal'); const src = typeof fileOrUrl==='string' ? fileOrUrl : URL.createObjectURL(fileOrUrl);
+  modal.innerHTML = `<div class="modal" style="width:min(900px,100%)"><div class="modal-head"><strong>Edit image</strong><button class="btn secondary small" id="closeCrop">✕ Close</button></div><div class="modal-body" style="padding:16px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center"><span style="font-size:12px;font-weight:800;color:var(--muted);margin-right:4px">Aspect ratio:</span><button class="btn secondary small crop-ratio-btn active" data-ratio="free">Free</button><button class="btn secondary small crop-ratio-btn" data-ratio="1">1:1</button><button class="btn secondary small crop-ratio-btn" data-ratio="1.7778">16:9</button><button class="btn secondary small crop-ratio-btn" data-ratio="1.3333">4:3</button></div><div class="crop-area" style="height:500px;background:var(--panel-2);overflow:hidden;border-radius:14px;border:1px solid var(--line)"><img id="cropImg" src="${esc(src)}" style="max-width:100%"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn secondary small" id="rotL">↺ Rotate left</button><button class="btn secondary small" id="rotR">↻ Rotate right</button><button class="btn secondary small" id="zoomIn">+ Zoom</button><button class="btn secondary small" id="zoomOut">− Zoom</button><button class="btn secondary small" id="resetCrop">Reset</button></div></div><div class="modal-foot"><button class="btn secondary" id="cancelCrop">Cancel</button><button class="btn" id="applyCrop">Insert cropped image</button></div></div>`;
+  modal.classList.add('show');
+  const img=$('#cropImg');
+  cropper = new Cropper(img,{viewMode:1,autoCropArea:.92,responsive:true,background:false,aspectRatio:NaN});
+  const close=()=>{ modal.classList.remove('show'); if(cropper){ cropper.destroy(); cropper=null; } if(typeof fileOrUrl!=='string') URL.revokeObjectURL(src); };
+  $('#closeCrop').onclick=close; $('#cancelCrop').onclick=close;
+  $('#rotL').onclick=()=>cropper.rotate(-90); $('#rotR').onclick=()=>cropper.rotate(90);
+  $('#zoomIn').onclick=()=>cropper.zoom(.1); $('#zoomOut').onclick=()=>cropper.zoom(-.1);
+  $('#resetCrop').onclick=()=>cropper.reset();
+  $$('.crop-ratio-btn').forEach(btn=>btn.onclick=()=>{
+    $$('.crop-ratio-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const r=btn.dataset.ratio;
+    cropper.setAspectRatio(r==='free'?NaN:parseFloat(r));
+  });
+  $('#applyCrop').onclick=async()=>{ try{ const canvas=cropper.getCroppedCanvas({width:1200,imageSmoothingQuality:'high'}); const dataUrl=canvas.toDataURL('image/jpeg',.92); close(); await onDone(dataUrl); }catch(e){ toast('Could not process image'); } };
+}
+
+/* ─── SETTINGS ─── */
+function renderSettings(){
+  setTop('Preferences');
+  $('#page').className='page';
+  const currentFont=localStorage.getItem('im_font')||'Inter,system-ui,sans-serif';
+  const currentSize=localStorage.getItem('im_size')||'15';
+  $('#page').innerHTML=`
+    <section class="hero"><div><h1>Your View Preferences</h1><p>These settings change only your screen. They do not affect other users.</p></div></section>
+    <div class="settings-grid">
+      <div class="setting-card"><label>Theme</label><select class="select" id="themePref"><option value="light">Light</option><option value="dark">Dark</option></select></div>
+      <div class="setting-card"><label>Font family</label><select class="select" id="fontPref">${FONTS.map(([val,name])=>`<option value="${esc(val)}">${esc(name)}</option>`).join('')}</select></div>
+      <div class="setting-card"><label>Font size</label><select class="select" id="sizePref">${FONT_SIZES.map(s=>`<option value="${s}">${s}px</option>`).join('')}</select></div>
+    </div>
+    <div style="margin-top:24px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:480px">
+      <strong style="font-family:'Space Grotesk';font-size:18px">Preview</strong>
+      <p id="fontPreview" style="margin:12px 0 0;font-size:var(--font-size);font-family:var(--font-family);line-height:1.7;color:var(--text)">The quick brown fox jumps over the lazy dog. Interscale Marketing Playbook helps teams stay aligned.</p>
+    </div>`;
+  $('#themePref').value=document.documentElement.dataset.theme||'light';
+  $('#fontPref').value=currentFont;
+  $('#sizePref').value=currentSize;
+  $('#themePref').onchange=e=>setTheme(e.target.value);
+  $('#fontPref').onchange=e=>{ localStorage.setItem('im_font',e.target.value); applyPrefs(); };
+  $('#sizePref').onchange=e=>{ localStorage.setItem('im_size',e.target.value); applyPrefs(); };
+}
+
+/* ─── ADMIN ─── */
+async function renderAdmin(){ if(state.user.role!=='admin') return renderNotes(); setTop('User Admin'); if(!state.users.length) await loadUsers(); const user=state.users.find(u=>u._id===state.selectedUserId)||state.users[0]; if(user) state.selectedUserId=user._id;
+  $('#page').className='page';
+  $('#page').innerHTML=`<section class="hero"><div><h1>User Management</h1><p>Admins can create users, see all accounts, and open a profile page with that user's created notes.</p></div><button class="btn" id="showCreateUser">+ Create User</button></section><div id="createUserBox" class="panel" style="display:none;margin-bottom:18px"><div class="panel-head"><h2>Create user</h2></div><div class="panel-body"><div class="composer-grid"><input class="input" id="newUserName" placeholder="Full name"><input class="input" id="newUserEmail" placeholder="Email"><select class="select" id="newUserRole"><option value="user">Normal user</option><option value="admin">Admin</option></select><input class="input" id="newUserPass" placeholder="Password (required)" required></div><button class="btn" id="createUserBtn" style="margin-top:12px">Create</button></div></div><div class="admin-grid"><div class="panel"><div class="panel-head"><h2>Users</h2><span class="pill">${state.users.length}</span></div><div class="panel-body"><div class="user-list">${state.users.map(userRow).join('')}</div></div></div><div class="panel" id="userDetail">${user?await adminUserDetailHtml(user):'<div class="panel-body">No users</div>'}</div></div>`;
+  $('#showCreateUser').onclick=()=>{ const box=$('#createUserBox'); box.style.display=box.style.display==='none'?'block':'none'; };
+  $('#createUserBtn').onclick=createAdminUser;
+  $$('.user-row').forEach(r=>r.onclick=()=>{ state.selectedUserId=r.dataset.id; renderAdmin(); });
+  wireAdminDetail(); }
+async function loadUsers(){ state.users=await request('/api/admin/users'); if(!state.selectedUserId && state.users[0]) state.selectedUserId=state.users[0]._id; }
+function userRow(u){ return `<div class="user-row ${state.selectedUserId===u._id?'active':''}" data-id="${u._id}"><div class="user-line"><div class="avatar">${u.avatarUrl?`<img src="${esc(u.avatarUrl)}">`:initials(u.name)}</div><div><strong>${esc(u.name)}</strong><div class="muted" style="font-size:12px">${esc(u.email)}</div></div></div><div style="text-align:right"><span class="role">${esc(u.role)}</span><div class="muted" style="font-size:12px">${u.noteCount||0} notes</div></div></div>`; }
+async function adminUserDetailHtml(user){ const data=await request('/api/admin/users/'+user._id); return `<div class="panel-head"><h2>${esc(data.user.name)}</h2><span class="role">${esc(data.user.role)}</span></div><div class="panel-body"><p><b>Email:</b> ${esc(data.user.email)}</p><p><b>Joined:</b> ${fmtDate(data.user.createdAt)} &nbsp; <b>Last login:</b> ${fmtDate(data.user.lastLoginAt)}</p><div class="composer-grid"><select class="select" id="detailRole"><option value="user">Normal user</option><option value="admin">Admin</option></select><select class="select" id="detailStatus"><option value="false">Active</option><option value="true">Disabled</option></select></div><button class="btn secondary" id="saveUserPatch" style="margin-top:10px">Save user changes</button><h3 style="font-family:Space Grotesk;margin-top:24px">Created Notes</h3><div class="notes-list">${data.notes.length?data.notes.map(noteCard).join(''):'<div class="empty-state">This user has not created notes yet.</div>'}</div></div>`; }
+function wireAdminDetail(){ const u=state.users.find(x=>x._id===state.selectedUserId); if(!u) return; $('#detailRole').value=u.role; $('#detailStatus').value=String(!!u.disabled); $('#saveUserPatch').onclick=async()=>{ try{ await request('/api/admin/users/'+u._id,{method:'PATCH',body:JSON.stringify({role:$('#detailRole').value,disabled:$('#detailStatus').value==='true'})}); state.users=[]; await renderAdmin(); toast('User updated'); }catch(err){ toast(err.error||'Could not update user'); } }; $$('#userDetail .note-card').forEach(c=>c.onclick=()=>{ state.selectedId=c.dataset.id; state.view='notes'; renderShell(); renderPage(); }); }
+async function createAdminUser(){
+  const name=$('#newUserName').value.trim(), email=$('#newUserEmail').value.trim(), pass=$('#newUserPass').value.trim();
+  if(!name||!email||!pass) return toast('Name, email and password are all required');
+  try{
+    const body={name,email,role:$('#newUserRole').value,password:pass};
+    await request('/api/admin/users',{method:'POST',body:JSON.stringify(body)});
+    toast('User created'); state.users=[]; await renderAdmin();
+  }catch(err){ toast(err.error||'Could not create user'); }
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    if(colorPickerEl){ colorPickerEl.remove(); colorPickerEl=null; return; }
+    if($('#lightbox').classList.contains('show')){ $('#lightbox').classList.remove('show'); return; }
+    if($('#readPage').classList.contains('show')){ closeReadPage(); return; }
+    $('#cropModal').classList.remove('show');
+    $('#imageCtxMenu').classList.remove('show');
+    $('#sidebar').classList.remove('open');
+    hideResizer();
+  }
+});
+
+(async function init(){ applyPrefs(); try{ const r=await request('/api/auth/me'); if(!r.user) return renderAuth('signin'); state.user=r.user; await loadApp(); }catch(e){ renderAuth('signin'); } })();
+</script>
+</body>
+</html>
