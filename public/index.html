@@ -785,6 +785,7 @@ function renderComposer(){ const edit=state.entries.find(e=>e._id===state.editin
   const tcBtn=$('.ql-textcolor', $('#editor').closest('.editor-card'));
   if(tcBtn){ tcBtn.innerHTML='<svg viewBox="0 0 18 18"><path d="M4.5 13.5 L9 4 L13.5 13.5 M6.2 10 H11.8" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><rect class="tc-bar" x="3.5" y="15" width="11" height="2.4" rx="1" fill="#0e8c7e"></rect></svg>'; tcBtn.title='Text color'; }
   quill.root.innerHTML = edit?.description || '';
+  setupImagePasteDrop(quill);
   function updateWc(){ const text=quill.getText().trim(); const words=text?text.split(/\s+/).filter(Boolean).length:0; const chars=Math.max(0,quill.getText().length-1); const el=$('#wc'); if(el) el.textContent=`${words} word${words!==1?'s':''} · ${chars} character${chars!==1?'s':''}`; }
   // restore draft from localStorage for new notes
   if(!edit){
@@ -825,7 +826,34 @@ async function chooseImageForQuill(){
   input.click();
 }
 async function uploadImage(dataUrl, filename){ return request('/api/images',{method:'POST',body:JSON.stringify({data:dataUrl,filename})}); }
-// Move any inline base64 images (from paste/drag) into GridFS so the note body stays small.
+// Intercept pasted/dropped images: upload to GridFS immediately and insert the URL
+// instead of letting Quill embed a huge base64 blob in the note body.
+function setupImagePasteDrop(q){
+  const insertUploaded=async(file)=>{
+    if(!file || !/^image\//.test(file.type)) return;
+    try{
+      const dataUrl=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
+      toast('Uploading image…');
+      const up=await uploadImage(dataUrl, file.name||'image');
+      const range=q.getSelection(true) || { index: q.getLength() };
+      q.insertEmbed(range.index, 'image', up.url, 'user');
+      q.setSelection(range.index+1, 0);
+    }catch(e){ toast(e.error||'Could not upload image'); }
+  };
+  q.root.addEventListener('paste', e=>{
+    const items=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));
+    if(!items.length) return;
+    e.preventDefault();
+    items.forEach(i=>insertUploaded(i.getAsFile()));
+  });
+  q.root.addEventListener('drop', e=>{
+    const files=[...(e.dataTransfer?.files||[])].filter(f=>f.type.startsWith('image/'));
+    if(!files.length) return;
+    e.preventDefault();
+    files.forEach(insertUploaded);
+  });
+}
+// Safety net: move any remaining inline base64 images into GridFS so the note body stays small.
 async function uploadInlineBase64Images(html){
   const div=document.createElement('div'); div.innerHTML=html;
   const imgs=[...div.querySelectorAll('img')].filter(im=>/^data:image\//i.test(im.getAttribute('src')||''));

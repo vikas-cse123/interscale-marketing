@@ -371,11 +371,16 @@ async function deleteImagesByIds(ids) {
     try { await bucket.delete(new ObjectId(id)); } catch (e) { /* file already deleted */ }
   }
 }
+// Best-effort local JSON backup. Never let it fail an API request — it is a non-critical mirror.
 async function syncEntriesJsonFile() {
-  const entries = await Entry.find().sort({ updatedAt: -1 }).populate('createdBy', 'name email role avatarUrl').lean();
-  const serialised = entries.map((entry) => serializeEntry(entry));
-  await fs.mkdir(path.dirname(JSON_BACKUP_PATH), { recursive: true });
-  await fs.writeFile(JSON_BACKUP_PATH, JSON.stringify(serialised, null, 2), 'utf8');
+  try {
+    const entries = await Entry.find().sort({ updatedAt: -1 }).populate('createdBy', 'name email role avatarUrl').lean();
+    const serialised = entries.map((entry) => serializeEntry(entry));
+    await fs.mkdir(path.dirname(JSON_BACKUP_PATH), { recursive: true });
+    await fs.writeFile(JSON_BACKUP_PATH, JSON.stringify(serialised, null, 2), 'utf8');
+  } catch (e) {
+    console.error('  syncEntriesJsonFile failed (non-fatal):', e.message);
+  }
 }
 
 // ---------- Auth routes ----------
@@ -767,6 +772,7 @@ app.post('/api/entries', requireAuth, async (req, res) => {
     const full = await Entry.findById(entry._id).populate('createdBy', 'name email role avatarUrl');
     res.status(201).json(serializeEntry(full, req.user));
   } catch (e) {
+    console.error('  POST /api/entries failed:', e.message);
     res.status(400).json({ error: 'Could not create note' });
   }
 });
@@ -803,6 +809,7 @@ app.put('/api/entries/:id', requireAuth, async (req, res) => {
     const full = await Entry.findById(existing._id).populate('createdBy', 'name email role avatarUrl');
     res.json(serializeEntry(full, req.user));
   } catch (e) {
+    console.error('  PUT /api/entries failed:', e.message);
     res.status(400).json({ error: 'Could not update note' });
   }
 });
