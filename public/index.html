@@ -384,21 +384,6 @@ function exportNotePdf(e){
   // restore after print dialog closes
   setTimeout(()=>{ pa.style.display='none'; pa.innerHTML=''; }, 500);
 }
-function exportNoteTxt(e){
-  const lines=[e.title,'','Category: '+e.tag+' | Status: '+e.status,'By: '+(e.createdBy?.name||'System')+' | Updated: '+fmtDate(e.updatedAt),'','---',''];
-  const bodyText = String(e.description||'')
-    .replace(/<br\s*\/?>/gi,'\n')
-    .replace(/<\/p>/gi,'\n').replace(/<\/h[1-6]>/gi,'\n').replace(/<\/li>/gi,'\n')
-    .replace(/<[^>]+>/g,'')
-    .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/&quot;/g,'"')
-    .replace(/\n{3,}/g,'\n\n').trim();
-  lines.push(bodyText);
-  const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=(e.title||'note').replace(/[^a-z0-9_\-]/gi,'_').toLowerCase()+'.txt';
-  a.click(); URL.revokeObjectURL(a.href);
-}
 
 /* ─── GALLERY VIEW ─── */
 function renderGallery(){
@@ -537,8 +522,7 @@ function openNoteFs(id){
       </div>
       <div class="read-topbar-actions">
         <button class="bm-btn ${bm?'active':''}" data-bm="${e._id}" title="${bm?'Remove bookmark':'Bookmark'}" style="width:36px;height:36px">${bmIcon}</button>
-        <button class="btn secondary small" id="readExportPdf" title="Export as PDF">⬇ PDF</button>
-        <button class="btn secondary small" id="readExportTxt" title="Export as Text">⬇ TXT</button>
+        ${state.user?.role==='admin'?`<button class="btn secondary small" id="readExportPdf" title="Export as PDF">⬇ PDF</button>`:''}
         ${e.canEdit?`<button class="btn secondary small" id="readEditBtn">Edit</button>`:''}
         ${e.canDelete?`<button class="btn danger small" id="readDelBtn">Delete</button>`:''}
       </div>
@@ -574,8 +558,7 @@ function openNoteFs(id){
   const bmBtn=$('[data-bm]',rp);
   if(bmBtn) bmBtn.addEventListener('click', ev=>toggleBookmark(bmBtn.dataset.bm, ev));
 
-  $('#readExportPdf',rp).onclick=()=>exportNotePdf(e);
-  $('#readExportTxt',rp).onclick=()=>exportNoteTxt(e);
+  const expPdf=$('#readExportPdf',rp); if(expPdf) expPdf.onclick=()=>exportNotePdf(e);
 
   const editBtn=$('#readEditBtn',rp);
   if(editBtn) editBtn.onclick=()=>{ closeReadPage(); state.view='compose'; state.editingId=e._id; renderShell(); renderPage(); };
