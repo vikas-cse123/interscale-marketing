@@ -292,14 +292,22 @@ async function loadApp(){
     if(savedView==='admin' && state.user.role!=='admin') state.view='gallery';
     else state.view=savedView;
   }
-  // if a new-note draft was in progress, resume it
-  if(localStorage.getItem('im_draft_title')||localStorage.getItem('im_draft_html')){
+  // if a new-note draft with REAL content was in progress, resume it
+  if(draftHasContent()){
     state.view='compose'; state.editingId=null;
   } else if(state.view==='compose'){
     // compose with no draft after refresh — editingId is lost, go to gallery
     state.view='gallery';
   }
   renderShell(); renderPage();
+}
+// True only when the stored draft has actual text/images (not just an empty editor).
+function draftHasContent(){
+  const t=(localStorage.getItem('im_draft_title')||'').trim();
+  const h=(localStorage.getItem('im_draft_html')||'');
+  const stripped=h.replace(/<(p|br|div|span|h[1-6])[^>]*>/gi,'').replace(/<\/(p|div|span|h[1-6])>/gi,'').replace(/&nbsp;|\s/g,'').trim();
+  const hasMedia=/<(img|ul|ol|blockquote|a)\b/i.test(h);
+  return !!(t || stripped || hasMedia);
 }
 async function loadAuthors(){ try{ state.authors=await request('/api/authors'); }catch(e){ state.authors=[]; } }
 async function loadEntries(){ state.entries = await request('/api/entries'); if(!state.selectedId && state.entries.length) state.selectedId=state.entries[0]._id; }
@@ -631,14 +639,19 @@ function renderDrafts(){
   $$('[data-draft-publish]').forEach(b=>b.onclick=async()=>publishDraft(b.dataset.draftPublish));
   $$('.gallery-card').forEach(c=>c.onclick=e=>{ if(e.target.closest('button')) return; state.editingId=c.dataset.id; state.view='compose'; renderShell(); renderPage(); });
 }
+let _publishingDraft=false;
 async function publishDraft(id){
+  if(_publishingDraft) return;
   const d=state.drafts.find(x=>x._id===id); if(!d) return;
   if(!d.title || !d.title.trim()) return toast('Add a title before publishing — open the draft to edit.');
+  _publishingDraft=true;
+  $$('[data-draft-publish]').forEach(b=>b.disabled=true);
   try{
     await request('/api/entries/'+id,{method:'PUT',body:JSON.stringify({title:d.title,tag:d.tag,description:d.description,status:'published'})});
     await Promise.all([loadEntries(), loadAuthors(), loadDrafts()]);
     toast('Draft published'); state.view='gallery'; renderShell(); renderPage();
   }catch(err){ toast(err.error||'Could not publish draft'); }
+  finally{ _publishingDraft=false; }
 }
 
 /* ─── PROFILE PAGE ─── */
@@ -793,7 +806,7 @@ function renderComposer(){ const edit=state.entries.find(e=>e._id===state.editin
     if(dt||dh){ if(dt) $('#noteTitle').value=dt; if(dh) quill.root.innerHTML=dh; if(dc && state.categories.find(c=>c.name===dc)) $('#noteCat').value=dc; }
   }
   let _draftTimer=null;
-  function autosaveDraft(){ if(edit) return; clearTimeout(_draftTimer); _draftTimer=setTimeout(()=>{ try{ const html=quill.root.innerHTML; localStorage.setItem('im_draft_title',$('#noteTitle').value); localStorage.setItem('im_draft_cat',$('#noteCat').value); /* skip caching huge pasted base64 images to avoid quota errors */ localStorage.setItem('im_draft_html', html.length>1500000 ? '' : html); }catch(e){} },500); }
+  function autosaveDraft(){ if(edit) return; clearTimeout(_draftTimer); _draftTimer=setTimeout(()=>{ try{ const html=quill.root.innerHTML; const title=$('#noteTitle').value; const empty=!title.trim() && !quill.getText().trim() && !/<img\b/i.test(html); if(empty){ clearDraftStorage(); return; } localStorage.setItem('im_draft_title',title); localStorage.setItem('im_draft_cat',$('#noteCat').value); /* skip caching huge pasted base64 images to avoid quota errors */ localStorage.setItem('im_draft_html', html.length>1500000 ? '' : html); }catch(e){} },500); }
   $('#noteTitle').oninput=autosaveDraft;
   $('#noteCat').onchange=autosaveDraft;
   quill.on('text-change',()=>{ updateWc(); autosaveDraft(); }); updateWc();
@@ -805,7 +818,29 @@ function renderComposer(){ const edit=state.entries.find(e=>e._id===state.editin
 }
 async function addCategoryFromComposer(){ const name=$('#newCat').value.trim(); if(!name) return; try{ const c=await request('/api/categories',{method:'POST',body:JSON.stringify({name})}); await loadCategories(); const sel=$('#noteCat'); sel.innerHTML=state.categories.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}</option>`).join(''); sel.value=c.name; $('#newCat').value=''; toast('Category added'); }catch(err){ toast(err.error||'Category failed'); } }
 function clearDraftStorage(){ ['im_draft_title','im_draft_html','im_draft_cat'].forEach(k=>localStorage.removeItem(k)); }
-async function saveNote(status){ const title=$('#noteTitle').value.trim(); const tag=$('#noteCat').value; let description=quill.root.innerHTML; if(!title) return toast('Title is required'); if(!quill.getText().trim() && !/<img\b/i.test(description)) return toast('Description is required'); try{ description=await uploadInlineBase64Images(description); }catch(err){ return toast(err.error||'Image upload failed'); } const body=JSON.stringify({title,tag,description,status}); try{ let saved; if(state.editingId) saved=await request('/api/entries/'+state.editingId,{method:'PUT',body}); else saved=await request('/api/entries',{method:'POST',body}); clearDraftStorage(); await Promise.all([loadEntries(), loadAuthors(), loadDrafts()]); state.selectedId=saved._id; state.view=(status==='draft'?'drafts':'gallery'); state.editingId=null; toast(status==='draft'?'Draft saved':'Note published'); renderShell(); renderPage(); }catch(err){ toast(err.error||'Could not save note'); } }
+let _savingNote=false;
+async function saveNote(status){
+  if(_savingNote) return; // guard against double-clicks creating duplicates
+  const title=$('#noteTitle').value.trim(); const tag=$('#noteCat').value; let description=quill.root.innerHTML;
+  if(!title) return toast('Title is required');
+  if(!quill.getText().trim() && !/<img\b/i.test(description)) return toast('Description is required');
+  _savingNote=true;
+  const pubBtn=$('#publishNote'), draftBtn=$('#saveDraft');
+  if(pubBtn){ pubBtn.disabled=true; } if(draftBtn){ draftBtn.disabled=true; }
+  try{
+    try{ description=await uploadInlineBase64Images(description); }catch(err){ toast(err.error||'Image upload failed'); return; }
+    const body=JSON.stringify({title,tag,description,status});
+    let saved;
+    if(state.editingId) saved=await request('/api/entries/'+state.editingId,{method:'PUT',body});
+    else saved=await request('/api/entries',{method:'POST',body});
+    clearDraftStorage();
+    await Promise.all([loadEntries(), loadAuthors(), loadDrafts()]);
+    state.selectedId=saved._id; state.view=(status==='draft'?'drafts':'gallery'); state.editingId=null;
+    toast(status==='draft'?'Draft saved':'Note published');
+    renderShell(); renderPage();
+  }catch(err){ toast(err.error||'Could not save note'); }
+  finally{ _savingNote=false; const pb=$('#publishNote'), db=$('#saveDraft'); if(pb) pb.disabled=false; if(db) db.disabled=false; }
+}
 
 /* ─── IMAGE HANDLING ─── */
 async function chooseImageForQuill(){
@@ -1026,14 +1061,18 @@ async function loadUsers(){ state.users=await request('/api/admin/users'); if(!s
 function userRow(u){ return `<div class="user-row ${state.selectedUserId===u._id?'active':''}" data-id="${u._id}"><div class="user-line"><div class="avatar">${u.avatarUrl?`<img src="${esc(u.avatarUrl)}">`:initials(u.name)}</div><div><strong>${esc(u.name)}</strong><div class="muted" style="font-size:12px">${esc(u.email)}</div></div></div><div style="text-align:right"><span class="role">${esc(u.role)}</span><div class="muted" style="font-size:12px">${u.noteCount||0} notes</div></div></div>`; }
 async function adminUserDetailHtml(user){ const data=await request('/api/admin/users/'+user._id); return `<div class="panel-head"><h2>${esc(data.user.name)}</h2><span class="role">${esc(data.user.role)}</span></div><div class="panel-body"><p><b>Email:</b> ${esc(data.user.email)}</p><p><b>Joined:</b> ${fmtDate(data.user.createdAt)} &nbsp; <b>Last login:</b> ${fmtDate(data.user.lastLoginAt)}</p><div class="composer-grid"><select class="select" id="detailRole"><option value="user">Normal user</option><option value="admin">Admin</option></select><select class="select" id="detailStatus"><option value="false">Active</option><option value="true">Disabled</option></select></div><button class="btn secondary" id="saveUserPatch" style="margin-top:10px">Save user changes</button><h3 style="font-family:Space Grotesk;margin-top:24px">Created Notes</h3><div class="notes-list">${data.notes.length?data.notes.map(noteCard).join(''):'<div class="empty-state">This user has not created notes yet.</div>'}</div></div>`; }
 function wireAdminDetail(){ const u=state.users.find(x=>x._id===state.selectedUserId); if(!u) return; $('#detailRole').value=u.role; $('#detailStatus').value=String(!!u.disabled); $('#saveUserPatch').onclick=async()=>{ try{ await request('/api/admin/users/'+u._id,{method:'PATCH',body:JSON.stringify({role:$('#detailRole').value,disabled:$('#detailStatus').value==='true'})}); state.users=[]; await renderAdmin(); toast('User updated'); }catch(err){ toast(err.error||'Could not update user'); } }; $$('#userDetail .note-card').forEach(c=>c.onclick=()=>{ state.selectedId=c.dataset.id; state.view='notes'; renderShell(); renderPage(); }); }
+let _creatingUser=false;
 async function createAdminUser(){
+  if(_creatingUser) return;
   const name=$('#newUserName').value.trim(), email=$('#newUserEmail').value.trim(), pass=$('#newUserPass').value.trim();
   if(!name||!email||!pass) return toast('Name, email and password are all required');
+  _creatingUser=true;
+  const btn=$('#createUserBtn'); if(btn) btn.disabled=true;
   try{
     const body={name,email,role:$('#newUserRole').value,password:pass};
     await request('/api/admin/users',{method:'POST',body:JSON.stringify(body)});
-    toast('User created'); state.users=[]; await renderAdmin();
-  }catch(err){ toast(err.error||'Could not create user'); }
+    toast('User created'); state.users=[]; _creatingUser=false; await renderAdmin();
+  }catch(err){ toast(err.error||'Could not create user'); _creatingUser=false; const b=$('#createUserBtn'); if(b) b.disabled=false; }
 }
 
 document.addEventListener('keydown', e=>{
@@ -1048,7 +1087,13 @@ document.addEventListener('keydown', e=>{
   }
 });
 
-(async function init(){ applyPrefs(); try{ const r=await request('/api/auth/me'); if(!r.user) return renderAuth('signin'); state.user=r.user; await loadApp(); }catch(e){ renderAuth('signin'); } })();
+function showAuthErrorFromUrl(){
+  const p=new URLSearchParams(location.search); const err=p.get('auth_error'); if(!err) return;
+  history.replaceState(null,'',location.pathname); // clean the URL
+  const msgs={ state:'Sign-in session expired. Please try Continue with Google again.', nocode:'Google did not return an authorization code. Please try again.', google:'Google sign-in failed. Please try again.', access_denied:'Google sign-in was cancelled.' };
+  setTimeout(()=>showAuthMsg(msgs[err]||'Google sign-in failed. Please try again.'),60);
+}
+(async function init(){ applyPrefs(); try{ const r=await request('/api/auth/me'); if(!r.user){ renderAuth('signin'); return showAuthErrorFromUrl(); } state.user=r.user; await loadApp(); }catch(e){ renderAuth('signin'); showAuthErrorFromUrl(); } })();
 </script>
 </body>
 </html>

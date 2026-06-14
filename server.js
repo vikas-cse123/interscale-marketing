@@ -38,6 +38,7 @@ if (!MONGODB_URI) {
   process.exit(1);
 }
 
+app.set('trust proxy', 1); // behind nginx — trust X-Forwarded-Proto for secure cookies
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '100mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -518,8 +519,9 @@ app.get('/api/auth/google/callback', async (req, res) => {
     const cookies = parseCookies(req);
     const expectedState = unsignValue(cookies[OAUTH_STATE_COOKIE]);
     clearCookie(res, OAUTH_STATE_COOKIE);
-    if (!expectedState || expectedState !== req.query.state) return res.status(400).send('Invalid OAuth state');
-    if (!req.query.code) return res.status(400).send('Missing Google authorization code');
+    if (req.query.error) return res.redirect('/?auth_error=' + encodeURIComponent(req.query.error));
+    if (!expectedState || expectedState !== req.query.state) return res.redirect('/?auth_error=state');
+    if (!req.query.code) return res.redirect('/?auth_error=nocode');
 
     const clientId = process.env.GOOGLE_CLIENT_ID;
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -531,7 +533,7 @@ app.get('/api/auth/google/callback', async (req, res) => {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ code: String(req.query.code), client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, grant_type: 'authorization_code' }),
     });
-    if (!tokenRes.ok) throw new Error('Token exchange failed');
+    if (!tokenRes.ok) { const errText = await tokenRes.text(); throw new Error('Token exchange failed: ' + errText.slice(0, 300)); }
     const tokens = await tokenRes.json();
 
     const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${tokens.access_token}` } });
@@ -564,7 +566,7 @@ app.get('/api/auth/google/callback', async (req, res) => {
     res.redirect('/');
   } catch (e) {
     console.error('Google OAuth error:', e.message);
-    res.status(400).send('Google sign-in failed');
+    res.redirect('/?auth_error=google');
   }
 });
 
