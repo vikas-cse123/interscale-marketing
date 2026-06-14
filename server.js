@@ -39,7 +39,7 @@ if (!MONGODB_URI) {
 }
 
 app.use(cors({ origin: true, credentials: true }));
-app.use(express.json({ limit: '24mb' }));
+app.use(express.json({ limit: '100mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ---------- General helpers ----------
@@ -846,7 +846,7 @@ app.post('/api/images', requireAuth, async (req, res) => {
     if (!match) return res.status(400).json({ error: 'Invalid image data' });
     const contentType = match[1];
     const buffer = Buffer.from(match[2], 'base64');
-    if (buffer.length > 8 * 1024 * 1024) return res.status(413).json({ error: 'Image is too large. Keep it under 8MB.' });
+    if (buffer.length > 25 * 1024 * 1024) return res.status(413).json({ error: 'Image is too large. Keep it under 25MB.' });
 
     const uploadStream = bucket.openUploadStream(filename || 'playbook-image', {
       metadata: { contentType, uploadedBy: String(req.user._id) },

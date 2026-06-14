@@ -164,6 +164,14 @@
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script>
+// If the real domain is opened over HTTP, upgrade to HTTPS before anything loads.
+// Otherwise nginx 301-redirects API POSTs to HTTPS and the browser downgrades them
+// to GET (causing "Cannot GET /api/auth/signin"). Dev access via localhost/IP is left alone.
+(function(){
+  const h=location.hostname;
+  const isLocal = h==='localhost' || h==='127.0.0.1' || /^\d{1,3}(\.\d{1,3}){3}$/.test(h);
+  if(location.protocol==='http:' && !isLocal){ location.replace('https://'+location.host+location.pathname+location.search); }
+})();
 const API = '';
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
@@ -784,7 +792,7 @@ function renderComposer(){ const edit=state.entries.find(e=>e._id===state.editin
     if(dt||dh){ if(dt) $('#noteTitle').value=dt; if(dh) quill.root.innerHTML=dh; if(dc && state.categories.find(c=>c.name===dc)) $('#noteCat').value=dc; }
   }
   let _draftTimer=null;
-  function autosaveDraft(){ if(edit) return; clearTimeout(_draftTimer); _draftTimer=setTimeout(()=>{ localStorage.setItem('im_draft_title',$('#noteTitle').value); localStorage.setItem('im_draft_html',quill.root.innerHTML); localStorage.setItem('im_draft_cat',$('#noteCat').value); },500); }
+  function autosaveDraft(){ if(edit) return; clearTimeout(_draftTimer); _draftTimer=setTimeout(()=>{ try{ const html=quill.root.innerHTML; localStorage.setItem('im_draft_title',$('#noteTitle').value); localStorage.setItem('im_draft_cat',$('#noteCat').value); /* skip caching huge pasted base64 images to avoid quota errors */ localStorage.setItem('im_draft_html', html.length>1500000 ? '' : html); }catch(e){} },500); }
   $('#noteTitle').oninput=autosaveDraft;
   $('#noteCat').onchange=autosaveDraft;
   quill.on('text-change',()=>{ updateWc(); autosaveDraft(); }); updateWc();
@@ -796,7 +804,7 @@ function renderComposer(){ const edit=state.entries.find(e=>e._id===state.editin
 }
 async function addCategoryFromComposer(){ const name=$('#newCat').value.trim(); if(!name) return; try{ const c=await request('/api/categories',{method:'POST',body:JSON.stringify({name})}); await loadCategories(); const sel=$('#noteCat'); sel.innerHTML=state.categories.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}</option>`).join(''); sel.value=c.name; $('#newCat').value=''; toast('Category added'); }catch(err){ toast(err.error||'Category failed'); } }
 function clearDraftStorage(){ ['im_draft_title','im_draft_html','im_draft_cat'].forEach(k=>localStorage.removeItem(k)); }
-async function saveNote(status){ const title=$('#noteTitle').value.trim(); const tag=$('#noteCat').value; const description=quill.root.innerHTML; if(!title) return toast('Title is required'); if(!quill.getText().trim() && !/<img\b/i.test(description)) return toast('Description is required'); const body=JSON.stringify({title,tag,description,status}); try{ let saved; if(state.editingId) saved=await request('/api/entries/'+state.editingId,{method:'PUT',body}); else saved=await request('/api/entries',{method:'POST',body}); clearDraftStorage(); await Promise.all([loadEntries(), loadAuthors(), loadDrafts()]); state.selectedId=saved._id; state.view=(status==='draft'?'drafts':'gallery'); state.editingId=null; toast(status==='draft'?'Draft saved':'Note published'); renderShell(); renderPage(); }catch(err){ toast(err.error||'Could not save note'); } }
+async function saveNote(status){ const title=$('#noteTitle').value.trim(); const tag=$('#noteCat').value; let description=quill.root.innerHTML; if(!title) return toast('Title is required'); if(!quill.getText().trim() && !/<img\b/i.test(description)) return toast('Description is required'); try{ description=await uploadInlineBase64Images(description); }catch(err){ return toast(err.error||'Image upload failed'); } const body=JSON.stringify({title,tag,description,status}); try{ let saved; if(state.editingId) saved=await request('/api/entries/'+state.editingId,{method:'PUT',body}); else saved=await request('/api/entries',{method:'POST',body}); clearDraftStorage(); await Promise.all([loadEntries(), loadAuthors(), loadDrafts()]); state.selectedId=saved._id; state.view=(status==='draft'?'drafts':'gallery'); state.editingId=null; toast(status==='draft'?'Draft saved':'Note published'); renderShell(); renderPage(); }catch(err){ toast(err.error||'Could not save note'); } }
 
 /* ─── IMAGE HANDLING ─── */
 async function chooseImageForQuill(){
@@ -817,6 +825,16 @@ async function chooseImageForQuill(){
   input.click();
 }
 async function uploadImage(dataUrl, filename){ return request('/api/images',{method:'POST',body:JSON.stringify({data:dataUrl,filename})}); }
+// Move any inline base64 images (from paste/drag) into GridFS so the note body stays small.
+async function uploadInlineBase64Images(html){
+  const div=document.createElement('div'); div.innerHTML=html;
+  const imgs=[...div.querySelectorAll('img')].filter(im=>/^data:image\//i.test(im.getAttribute('src')||''));
+  for(const im of imgs){
+    try{ const up=await uploadImage(im.getAttribute('src'),'pasted-image'); im.setAttribute('src',up.url); }
+    catch(e){ throw {error:'An embedded image was too large to upload. Keep each image under 25MB.'}; }
+  }
+  return div.innerHTML;
+}
 
 /* Image resize with drag handles */
 let resizingImg=null, resizeDir='', resizeStartX=0, resizeStartY=0, resizeStartW=0, resizeStartH=0, resizeNaturalRatio=1;
