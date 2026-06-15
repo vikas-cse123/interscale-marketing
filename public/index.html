@@ -255,7 +255,7 @@ function renderAuth(mode='signin', verifyEmail=''){
   $$('.tab', wrap).forEach(b=>b.onclick=()=>renderAuth(b.dataset.auth));
   if(mode==='verify') return renderOtpForm(verifyEmail);
   $('#authBox').innerHTML = mode==='signup' ? signupHtml() : signinHtml();
-  $('#googleBtn').onclick=()=>{ window.location.href='/api/auth/google/start'; };
+  $('#googleBtn').onclick=(ev)=>{ if(_authBusy) return; _authBusy=true; ev.currentTarget.disabled=true; window.location.href='/api/auth/google/start'; };
   $('#authForm').onsubmit = mode==='signup' ? submitSignup : submitSignin;
   if(mode==='signin'){ const fb=$('#forgotBtn'); if(fb) fb.onclick=renderForgotPassword; }
   wirePasswordToggles();
@@ -267,19 +267,30 @@ function signinHtml(){ return `<h2 class="form-title">Welcome back</h2><p class=
 function renderForgotPassword(){
   $('#authBox').innerHTML=`<h2 class="form-title">Reset password</h2><p class="muted">Enter your email — we'll send a 6-digit OTP.</p><form id="forgotForm" class="form-stack"><input class="input" name="email" type="email" placeholder="Email" required><button class="btn" type="submit">Send OTP</button><button type="button" class="btn secondary" id="backToSignin">Back to sign in</button><div id="authMsg"></div></form>`;
   $('#backToSignin').onclick=()=>renderAuth('signin');
-  $('#forgotForm').onsubmit=async e=>{ e.preventDefault(); const email=new FormData(e.target).get('email'); try{ await request('/api/auth/forgot-password',{method:'POST',body:JSON.stringify({email})}); renderResetOtpForm(email); setTimeout(()=>showAuthMsg('OTP sent. Check your email.','success'),50); }catch(err){ showAuthMsg(err.error||'Could not send OTP'); } };
+  $('#forgotForm').onsubmit=e=>authGuard(e, async()=>{ const email=new FormData(e.target).get('email'); try{ await request('/api/auth/forgot-password',{method:'POST',body:JSON.stringify({email})}); renderResetOtpForm(email); setTimeout(()=>showAuthMsg('OTP sent. Check your email.','success'),50); }catch(err){ showAuthMsg(err.error||'Could not send OTP'); } });
 }
 function renderResetOtpForm(email){
   $('#authBox').innerHTML=`<h2 class="form-title">Enter OTP</h2><p class="muted">OTP sent to <b>${esc(email)}</b>.</p><form id="resetForm" class="form-stack"><input class="input" name="otp" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" required>${passwordField('New password (min 8 chars)','minlength="8" required')}<button class="btn" type="submit">Set new password</button><div id="authMsg"></div></form>`;
-  $('#resetForm').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target); try{ await request('/api/auth/reset-password',{method:'POST',body:JSON.stringify({email,otp:f.get('otp'),password:f.get('password')})}); renderAuth('signin'); setTimeout(()=>showAuthMsg('Password updated! Sign in now.','success'),50); }catch(err){ showAuthMsg(err.error||'Reset failed'); } };
+  $('#resetForm').onsubmit=e=>authGuard(e, async()=>{ const f=new FormData(e.target); try{ await request('/api/auth/reset-password',{method:'POST',body:JSON.stringify({email,otp:f.get('otp'),password:f.get('password')})}); renderAuth('signin'); setTimeout(()=>showAuthMsg('Password updated! Sign in now.','success'),50); }catch(err){ showAuthMsg(err.error||'Reset failed'); } });
   wirePasswordToggles();
 }
 function signupHtml(){ return `<h2 class="form-title">Create account</h2><button class="google-btn" id="googleBtn">Continue with Google</button><div class="divider">or</div><form id="authForm" class="form-stack"><input class="input" name="name" placeholder="Full name" required><input class="input" name="email" type="email" placeholder="Email" required>${passwordField('Password, min 8 characters','minlength="8" required')}<button class="btn" type="submit">Create account</button><div id="authMsg"></div></form>`; }
-function renderOtpForm(email){ $('#authBox').innerHTML = `<h2 class="form-title">Verify email</h2><p class="muted">Enter the OTP sent to <b>${esc(email)}</b>.</p><form id="otpForm" class="form-stack"><input class="input" name="otp" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" required><button class="btn" type="submit">Verify & continue</button><button class="btn secondary" type="button" id="resendOtp">Resend OTP</button><div id="authMsg"></div></form>`; $('#otpForm').onsubmit=(e)=>submitOtp(e,email); $('#resendOtp').onclick=async()=>{ try{ await request('/api/auth/resend-otp',{method:'POST',body:JSON.stringify({email})}); showAuthMsg('OTP sent again. Check your email.','success'); }catch(err){ showAuthMsg(err.error||'Could not resend OTP'); } }; }
+function renderOtpForm(email){ $('#authBox').innerHTML = `<h2 class="form-title">Verify email</h2><p class="muted">Enter the OTP sent to <b>${esc(email)}</b>.</p><form id="otpForm" class="form-stack"><input class="input" name="otp" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" required><button class="btn" type="submit">Verify & continue</button><button class="btn secondary" type="button" id="resendOtp">Resend OTP</button><div id="authMsg"></div></form>`; $('#otpForm').onsubmit=(e)=>submitOtp(e,email); $('#resendOtp').onclick=async(ev)=>{ if(_authBusy) return; _authBusy=true; ev.currentTarget.disabled=true; try{ await request('/api/auth/resend-otp',{method:'POST',body:JSON.stringify({email})}); showAuthMsg('OTP sent again. Check your email.','success'); }catch(err){ showAuthMsg(err.error||'Could not resend OTP'); } finally{ _authBusy=false; const b=$('#resendOtp'); if(b) b.disabled=false; } }; }
 function showAuthMsg(msg,type='error'){ $('#authMsg').innerHTML = msg ? `<div class="${type==='success'?'success-box':'error'}">${esc(msg)}</div>` : ''; }
-async function submitSignup(e){ e.preventDefault(); const f=new FormData(e.target); try{ const r=await request('/api/auth/signup',{method:'POST',body:JSON.stringify(Object.fromEntries(f))}); renderAuth('verify', r.email); setTimeout(()=>showAuthMsg('OTP sent. Check your email.','success'),50); }catch(err){ showAuthMsg(err.error||'Signup failed'); } }
-async function submitSignin(e){ e.preventDefault(); const f=new FormData(e.target); try{ const r=await request('/api/auth/signin',{method:'POST',body:JSON.stringify(Object.fromEntries(f))}); state.user=r.user; await loadApp(); }catch(err){ if(err.email){ renderAuth('verify', err.email); setTimeout(()=>showAuthMsg('OTP sent. Check your email.','success'),50); } else showAuthMsg(err.error||'Sign in failed'); } }
-async function submitOtp(e,email){ e.preventDefault(); const otp=new FormData(e.target).get('otp'); try{ const r=await request('/api/auth/verify-otp',{method:'POST',body:JSON.stringify({email,otp})}); state.user=r.user; await loadApp(); }catch(err){ showAuthMsg(err.error||'OTP failed'); } }
+// Guard against double-submit on any auth form: blocks re-entry + disables buttons mid-request.
+let _authBusy=false;
+async function authGuard(e, fn){
+  e.preventDefault();
+  if(_authBusy) return;
+  _authBusy=true;
+  const btns=[...(e.target.querySelectorAll?e.target.querySelectorAll('button'):[])];
+  btns.forEach(b=>b.disabled=true);
+  try{ await fn(); }
+  finally{ _authBusy=false; btns.forEach(b=>{ try{ b.disabled=false; }catch(_){ } }); }
+}
+async function submitSignup(e){ await authGuard(e, async()=>{ const f=new FormData(e.target); try{ const r=await request('/api/auth/signup',{method:'POST',body:JSON.stringify(Object.fromEntries(f))}); renderAuth('verify', r.email); setTimeout(()=>showAuthMsg('OTP sent. Check your email.','success'),50); }catch(err){ showAuthMsg(err.error||'Signup failed'); } }); }
+async function submitSignin(e){ await authGuard(e, async()=>{ const f=new FormData(e.target); try{ const r=await request('/api/auth/signin',{method:'POST',body:JSON.stringify(Object.fromEntries(f))}); state.user=r.user; await loadApp(); }catch(err){ if(err.email){ renderAuth('verify', err.email); setTimeout(()=>showAuthMsg('OTP sent. Check your email.','success'),50); } else showAuthMsg(err.error||'Sign in failed'); } }); }
+async function submitOtp(e,email){ await authGuard(e, async()=>{ const otp=new FormData(e.target).get('otp'); try{ const r=await request('/api/auth/verify-otp',{method:'POST',body:JSON.stringify({email,otp})}); state.user=r.user; await loadApp(); }catch(err){ showAuthMsg(err.error||'OTP failed'); } }); }
 
 /* ─── APP ─── */
 async function loadApp(){
