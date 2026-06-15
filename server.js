@@ -12,6 +12,7 @@ const path = require('path');
 const fs = require('fs/promises');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
+const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
 require('dotenv').config();
 
 const app = express();
@@ -981,41 +982,62 @@ async function ensureCategoriesForExistingEntries() {
   }
 }
 
-// ---------- ElevenLabs TTS proxy ----------
-const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY || '';
-let elVoicesCache = null;
-let elVoicesCachedAt = 0;
+// ---------- Edge-TTS (Microsoft online neural voices — free, no API key) ----------
+// A small curated set of natural neural voices. The frontend uses a single fixed voice,
+// but this list is exposed in case a picker is added later.
+const EDGE_VOICES = [
+  { id: 'en-IN-NeerjaNeural', name: 'Neerja (Indian English, female)' },
+  { id: 'en-IN-PrabhatNeural', name: 'Prabhat (Indian English, male)' },
+  { id: 'en-US-AriaNeural', name: 'Aria (US English, female)' },
+  { id: 'en-US-GuyNeural', name: 'Guy (US English, male)' },
+  { id: 'en-GB-SoniaNeural', name: 'Sonia (British English, female)' },
+];
+const DEFAULT_EDGE_VOICE = process.env.TTS_VOICE || 'en-IN-NeerjaNeural';
+const ALLOWED_EDGE_VOICES = new Set(EDGE_VOICES.map(v => v.id));
 
-app.get('/api/tts/voices', requireAuth, async (req, res) => {
-  try {
-    if (!ELEVENLABS_API_KEY) return res.status(503).json({ error: 'ElevenLabs not configured' });
-    if (elVoicesCache && Date.now() - elVoicesCachedAt < 10 * 60 * 1000) return res.json(elVoicesCache);
-    const r = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': ELEVENLABS_API_KEY } });
-    if (!r.ok) throw new Error('ElevenLabs voices error');
-    const data = await r.json();
-    const voices = (data.voices || []).map(v => ({ id: v.voice_id, name: v.name, category: v.category || 'premade' }));
-    elVoicesCache = { voices }; elVoicesCachedAt = Date.now();
-    res.json(elVoicesCache);
-  } catch (e) { res.status(500).json({ error: 'Could not fetch voices' }); }
+function edgeTtsToBuffer(text, voice) {
+  return new Promise(async (resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('TTS timed out')), 30000);
+    try {
+      const tts = new MsEdgeTTS();
+      await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+      const { audioStream } = tts.toStream(text);
+      const chunks = [];
+      audioStream.on('data', (c) => chunks.push(c));
+      audioStream.on('end', () => { clearTimeout(timer); try { tts.close(); } catch (e) {} resolve(Buffer.concat(chunks)); });
+      audioStream.on('error', (e) => { clearTimeout(timer); reject(e); });
+    } catch (e) { clearTimeout(timer); reject(e); }
+  });
+}
+
+app.get('/api/tts/voices', requireAuth, (req, res) => {
+  res.json({ voices: EDGE_VOICES, default: DEFAULT_EDGE_VOICE });
 });
 
 app.post('/api/tts/speak', requireAuth, async (req, res) => {
   try {
-    if (!ELEVENLABS_API_KEY) return res.status(503).json({ error: 'ElevenLabs not configured' });
-    const text = String(req.body.text || '').trim().slice(0, 5000);
-    const voiceId = String(req.body.voiceId || 'EXAVITQu4vr4xnSDxMaL'); // Sarah default
+    const text = String(req.body.text || '').trim().slice(0, 8000);
+    let voice = String(req.body.voiceId || DEFAULT_EDGE_VOICE);
+    if (!ALLOWED_EDGE_VOICES.has(voice)) voice = DEFAULT_EDGE_VOICE;
     if (!text) return res.status(400).json({ error: 'No text provided' });
-    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
-      method: 'POST',
-      headers: { 'xi-api-key': ELEVENLABS_API_KEY, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg' },
-      body: JSON.stringify({ text, model_id: 'eleven_turbo_v2_5', voice_settings: { stability: 0.5, similarity_boost: 0.75 } }),
-    });
-    if (!r.ok) { const err = await r.text(); return res.status(502).json({ error: 'ElevenLabs error: ' + err.slice(0, 200) }); }
+    const buf = await edgeTtsToBuffer(text, voice);
+    if (!buf || !buf.length) return res.status(502).json({ error: 'No audio generated' });
     res.setHeader('Content-Type', 'audio/mpeg');
     res.setHeader('Cache-Control', 'no-store');
-    const buf = await r.arrayBuffer();
-    res.send(Buffer.from(buf));
-  } catch (e) { res.status(500).json({ error: 'TTS failed' }); }
+    res.send(buf);
+  } catch (e) {
+    console.error('  Edge-TTS failed:', e.message);
+    res.status(500).json({ error: 'Could not generate audio' });
+  }
+});
+
+// SPA fallback: serve index.html for client-side routes (e.g. /bookmarks, /note/:id)
+// so a refresh/direct-link doesn't 404. API and static files are handled above.
+app.use((req, res) => {
+  if (req.method === 'GET' && !req.path.startsWith('/api/')) {
+    return res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  }
+  res.status(404).json({ error: 'Not found' });
 });
 
 mongoose.connect(MONGODB_URI)

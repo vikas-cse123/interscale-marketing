@@ -285,22 +285,54 @@ async function submitOtp(e,email){ e.preventDefault(); const otp=new FormData(e.
 async function loadApp(){
   $('#authWrap').hidden=true; $('#app').hidden=false;
   await Promise.all([loadCategories(), loadEntries(), loadAuthors(), loadDrafts()]);
-  // restore the page the user was on before refresh
-  const savedView=localStorage.getItem('im_view');
-  const validViews=['gallery','drafts','bookmarks','compose','profile','settings','admin'];
-  if(savedView && validViews.includes(savedView)){
-    if(savedView==='admin' && state.user.role!=='admin') state.view='gallery';
-    else state.view=savedView;
-  }
-  // if a new-note draft with REAL content was in progress, resume it
-  if(draftHasContent()){
-    state.view='compose'; state.editingId=null;
-  } else if(state.view==='compose'){
-    // compose with no draft after refresh — editingId is lost, go to gallery
-    state.view='gallery';
-  }
+  routeToPath(location.pathname); // open the view that matches the current URL
+}
+
+/* ─── CLIENT ROUTING ─── */
+const VIEW_PATHS = { gallery:'/gallery', drafts:'/drafts', bookmarks:'/bookmarks', compose:'/compose', profile:'/profile', settings:'/settings', admin:'/admin' };
+const PATH_VIEWS = { '/':'gallery', '/gallery':'gallery', '/drafts':'drafts', '/bookmarks':'bookmarks', '/compose':'compose', '/profile':'profile', '/settings':'settings', '/admin':'admin' };
+function viewToPath(view){ return VIEW_PATHS[view] || '/gallery'; }
+function pathToView(path){ return PATH_VIEWS[path.replace(/\/$/,'')||'/'] || null; }
+let _suppressUrlSync=false, _readerPushed=false;
+function syncUrl(){
+  if(_suppressUrlSync || !state.user) return;
+  if($('#readPage') && $('#readPage').classList.contains('show')) return; // reader manages its own URL
+  const p=viewToPath(state.view);
+  if(location.pathname!==p) history.replaceState({view:state.view},'',p);
+}
+// Primary navigation — pushes a history entry so browser back/forward works.
+function goView(view){
+  if(view==='admin' && state.user.role!=='admin') view='gallery';
+  if(view==='compose') state.editingId=null;
+  state.view=view;
+  const p=viewToPath(view);
+  if(location.pathname!==p) history.pushState({view},'',p);
+  $('#sidebar').classList.remove('open');
   renderShell(); renderPage();
 }
+// Resolve a URL path to the right view/reader (used on load and on back/forward).
+function routeToPath(path){
+  if(!state.user) return;
+  const m=path.match(/^\/note\/([a-zA-Z0-9]+)\/?$/);
+  if(m){
+    const found = state.entries.find(x=>x._id===m[1]) || state.drafts.find(x=>x._id===m[1]);
+    if(found){
+      if(!state.view) state.view='gallery';
+      _suppressUrlSync=true; renderShell(); renderPage(); _suppressUrlSync=false;
+      openNoteFs(m[1], {fromRoute:true});
+      return;
+    }
+    // unknown/inaccessible note → fall through to gallery
+    history.replaceState({view:'gallery'},'','/gallery');
+  }
+  if($('#readPage') && $('#readPage').classList.contains('show')) closeReadPage();
+  let view=pathToView(path)||'gallery';
+  if(view==='admin' && state.user.role!=='admin') view='gallery';
+  // resume an in-progress new-note draft only when landing on home/compose
+  if(draftHasContent() && (view==='gallery'||view==='compose')){ view='compose'; state.editingId=null; }
+  state.view=view; renderShell(); renderPage();
+}
+window.addEventListener('popstate', ()=>{ if(state.user) routeToPath(location.pathname); });
 // True only when the stored draft has actual text/images (not just an empty editor).
 function draftHasContent(){
   const t=(localStorage.getItem('im_draft_title')||'').trim();
@@ -317,16 +349,16 @@ function renderShell(){
   const nav=[['gallery','Notes Gallery'],['drafts','My Drafts'],['bookmarks','Bookmarks'],['compose','Write a Note'],['profile','My Profile'],['settings','Preferences']];
   if(state.user.role==='admin') nav.push(['admin','User Admin']);
   $('#nav').innerHTML = nav.map(([id,label])=>`<button class="${state.view===id?'active':''}" data-view="${id}">${label}</button>`).join('');
-  $$('#nav button').forEach(b=>b.onclick=()=>{ state.view=b.dataset.view; $('#sidebar').classList.remove('open'); renderShell(); renderPage(); });
+  $$('#nav button').forEach(b=>b.onclick=()=>goView(b.dataset.view));
   $('#userCard').innerHTML = `<div class="user-line"><div class="avatar">${state.user.avatarUrl?`<img src="${esc(state.user.avatarUrl)}">`:initials(state.user.name)}</div><div style="min-width:0"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(state.user.name)}</strong><span class="role">${esc(state.user.role)}</span></div></div><button class="btn secondary small" id="logoutBtn" style="width:100%;margin-top:12px">Logout</button>`;
   $('#logoutBtn').onclick=async()=>{ await request('/api/auth/logout',{method:'POST'}).catch(()=>{}); state.user=null; renderAuth('signin'); };
-  $('#topCreate').onclick=()=>{ state.view='compose'; state.editingId=null; renderShell(); renderPage(); };
+  $('#topCreate').onclick=()=>goView('compose');
   $('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');
   $('#quickTheme').onclick=()=>setTheme((document.documentElement.dataset.theme||'light')==='light'?'dark':'light');
   updateThemeIcon();
 }
 function setTop(title){ $('#topTitle').textContent=title; }
-function renderPage(){ try{ localStorage.setItem('im_view', state.view); }catch(e){} if(state.view==='gallery') return renderGallery(); if(state.view==='drafts') return renderDrafts(); if(state.view==='bookmarks') return renderBookmarks(); if(state.view==='compose') return renderComposer(); if(state.view==='profile') return renderProfile(); if(state.view==='admin') return renderAdmin(); if(state.view==='settings') return renderSettings(); return renderGallery(); }
+function renderPage(){ syncUrl(); if(state.view==='gallery') return renderGallery(); if(state.view==='drafts') return renderDrafts(); if(state.view==='bookmarks') return renderBookmarks(); if(state.view==='compose') return renderComposer(); if(state.view==='profile') return renderProfile(); if(state.view==='admin') return renderAdmin(); if(state.view==='settings') return renderSettings(); return renderGallery(); }
 function filteredEntries(){
   let arr = state.entries.filter(e=>{
     if(state.filter!=='all' && e.tag!==state.filter) return false;
@@ -480,48 +512,60 @@ const skipBackIcon=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V
 const skipFwdIcon=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V2l5 5-5 5V8c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8zm1 6v4l-3.25 1.95.75 1.3L14 16v-5h-1z"/></svg>`;
 const replayIcon=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>`;
 
-let elAudio=null, elSelectedVoice='EXAVITQu4vr4xnSDxMaL'; // Sarah — single fixed voice
-function ttsStop(){ if(elAudio){ elAudio.pause(); elAudio.src=''; elAudio=null; } }
-function ttsGetText(rp){ return $$('h1,h2,h3,p,li,blockquote',rp).map(el=>el.innerText).filter(Boolean).join(' ').slice(0,5000); }
+let elAudio=null, elSelectedVoice='en-IN-NeerjaNeural'; // Edge-TTS single fixed voice
+let ttsGen=0, ttsAbort=null; // generation token + fetch aborter to kill in-flight audio
+function ttsStop(){
+  ttsGen++; // invalidates any start() that's mid-fetch
+  if(ttsAbort){ try{ ttsAbort.abort(); }catch(e){} ttsAbort=null; }
+  if(elAudio){ try{ elAudio.pause(); }catch(e){} try{ elAudio.src=''; elAudio.load(); }catch(e){} elAudio=null; }
+}
+function ttsGetText(rp){ return $$('h1,h2,h3,p,li,blockquote',rp).map(el=>el.innerText).filter(Boolean).join(' ').slice(0,8000); }
 
 function setupTts(rp, text){
-  const playBtn=$('#ttsPlay',rp), pauseBtn=$('#ttsPause',rp), stopBtn=$('#ttsStopBtn',rp),
-        replayBtn=$('#ttsReplay',rp), backBtn=$('#ttsBack',rp), fwdBtn=$('#ttsFwd',rp),
+  const playBtn=$('#ttsPlay',rp), pauseBtn=$('#ttsPause',rp),
+        backBtn=$('#ttsBack',rp), fwdBtn=$('#ttsFwd',rp),
         progress=$('#ttsProgress',rp), timeEl=$('#ttsTime',rp);
   const fmtTime=s=>{ s=Math.floor(s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+  const showPlay=()=>{ playBtn.style.display=''; pauseBtn.style.display='none'; };
+  const showPause=()=>{ playBtn.style.display='none'; pauseBtn.style.display=''; pauseBtn.innerHTML=pauseIcon; };
 
   async function start(seekTo=0){
-    ttsStop();
-    playBtn.style.display='none'; pauseBtn.style.display='';
+    ttsStop();              // cancels anything already playing/loading (bumps ttsGen)
+    const myGen=ttsGen;     // capture this run's token
+    showPause();
     if(progress) progress.style.width='0%';
+    ttsAbort=new AbortController();
     try{
-      const resp=await fetch('/api/tts/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voiceId:elSelectedVoice})});
-      if(!resp.ok){ const e=await resp.json(); toast(e.error||'TTS failed'); playBtn.style.display=''; pauseBtn.style.display='none'; return; }
+      const resp=await fetch('/api/tts/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voiceId:elSelectedVoice}),signal:ttsAbort.signal});
+      if(myGen!==ttsGen) return;                 // stopped while loading → don't play
+      if(!resp.ok){ const e=await resp.json().catch(()=>({})); toast(e.error||'TTS failed'); showPlay(); return; }
       const blob=await resp.blob();
-      const url=URL.createObjectURL(blob);
-      elAudio=new Audio(url);
-      if(seekTo) elAudio.currentTime=seekTo;
-      elAudio.ontimeupdate=()=>{ if(elAudio.duration && progress) progress.style.width=Math.round(elAudio.currentTime/elAudio.duration*100)+'%'; if(timeEl) timeEl.textContent=fmtTime(elAudio.currentTime); };
-      elAudio.onended=()=>{ ttsStop(); playBtn.style.display=''; pauseBtn.style.display='none'; if(progress) progress.style.width='0%'; if(timeEl) timeEl.textContent='0:00'; };
-      elAudio.play();
-    }catch(e){ toast('Could not load audio'); playBtn.style.display=''; pauseBtn.style.display='none'; }
+      if(myGen!==ttsGen) return;                 // stopped while downloading → don't play
+      const audio=new Audio(URL.createObjectURL(blob));
+      elAudio=audio;
+      if(seekTo) audio.currentTime=seekTo;
+      audio.ontimeupdate=()=>{ if(audio!==elAudio) return; if(audio.duration && progress) progress.style.width=Math.round(audio.currentTime/audio.duration*100)+'%'; if(timeEl) timeEl.textContent=fmtTime(audio.currentTime); };
+      audio.onended=()=>{ if(audio!==elAudio) return; ttsStop(); showPlay(); if(progress) progress.style.width='0%'; if(timeEl) timeEl.textContent='0:00'; };
+      audio.play();
+    }catch(e){ if(e.name==='AbortError') return; if(myGen!==ttsGen) return; toast('Could not load audio'); showPlay(); }
   }
 
-  playBtn.onclick=()=>start(0);
-  if(replayBtn) replayBtn.onclick=()=>start(0);
-  pauseBtn.onclick=()=>{
-    if(!elAudio) return;
-    if(elAudio.paused){ elAudio.play(); pauseBtn.innerHTML=pauseIcon; }
-    else{ elAudio.pause(); pauseBtn.innerHTML=playIcon; }
+  playBtn.onclick=()=>{
+    if(elAudio && elAudio.paused){ elAudio.play(); showPause(); } // resume from current spot
+    else start(0);                                                // fresh play
   };
-  if(stopBtn) stopBtn.onclick=()=>{ ttsStop(); playBtn.style.display=''; pauseBtn.style.display='none'; if(progress) progress.style.width='0%'; };
+  pauseBtn.onclick=()=>{
+    if(elAudio){ elAudio.pause(); showPlay(); }   // pause, keep position (resume with ▶)
+    else { ttsStop(); showPlay(); }               // clicked while still loading → cancel it
+  };
   if(backBtn) backBtn.onclick=()=>{ if(elAudio) elAudio.currentTime=Math.max(0,elAudio.currentTime-10); };
   if(fwdBtn) fwdBtn.onclick=()=>{ if(elAudio) elAudio.currentTime=Math.min(elAudio.duration||0,elAudio.currentTime+10); };
 }
 
-function openNoteFs(id){
+function openNoteFs(id, opts={}){
   const e = state.entries.find(x=>x._id===id) || state.drafts.find(x=>x._id===id); if(!e) return;
   state.readingId = id;
+  if(!opts.fromRoute){ history.pushState({reader:id},'','/note/'+id); _readerPushed=true; }
   const color = colorFor(e.tag);
   const bm = isBookmarked(e._id);
 
@@ -555,8 +599,6 @@ function openNoteFs(id){
         <button class="tts-btn" id="ttsPause" title="Pause / Resume" style="display:none">${pauseIcon}</button>
         <button class="tts-btn ghost" id="ttsBack" title="Back 10 seconds"><span class="tts-skip">−10</span></button>
         <button class="tts-btn ghost" id="ttsFwd" title="Forward 10 seconds"><span class="tts-skip">+10</span></button>
-        <button class="tts-btn ghost" id="ttsReplay" title="Replay from start">${replayIcon}</button>
-        <button class="tts-btn ghost" id="ttsStopBtn" title="Stop">${stopIconSvg}</button>
         <span class="tts-time" id="ttsTime">0:00</span>
         <div class="tts-progress"><div class="tts-progress-inner" id="ttsProgress"></div></div>
       </div>
@@ -568,7 +610,7 @@ function openNoteFs(id){
   const ttsText = ttsGetText(rp);
   setupTts(rp, ttsText);
 
-  $('#readBackBtn').onclick = closeReadPage;
+  $('#readBackBtn').onclick = exitReader;
 
   // bookmark button in read page
   const bmBtn=$('[data-bm]',rp);
@@ -590,7 +632,14 @@ function closeReadPage(){
   rp.classList.remove('show');
   rp.innerHTML='';
   state.readingId=null;
+  _readerPushed=false;
   $('#app').hidden=false;
+}
+// Back button inside the reader: go back in history if we pushed /note/:id,
+// otherwise (e.g. opened directly via URL) fall back to the current view.
+function exitReader(){
+  if(_readerPushed){ _readerPushed=false; history.back(); }
+  else { closeReadPage(); goView(state.view||'gallery'); }
 }
 
 /* ─── BOOKMARKS VIEW ─── */
