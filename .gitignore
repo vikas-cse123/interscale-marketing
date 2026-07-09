@@ -1,4 +1,4 @@
 node_modules
 rough
 .claude
-.env
+.envdata/entries.json
