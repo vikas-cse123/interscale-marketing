@@ -27,7 +27,7 @@
 .layout{display:grid;grid-template-columns:minmax(320px,430px) minmax(0,1fr);gap:18px}.notes-list{display:grid;gap:11px;align-content:start}.note-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}.note-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bar,var(--brand))}.note-card:hover,.note-card.active{box-shadow:var(--shadow);border-color:rgba(14,140,126,.45);transform:translateY(-1px)}.note-card h3{font-family:'Space Grotesk';font-size:17px;line-height:1.25;margin:0 0 8px}.note-card p{color:var(--muted);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.note-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;color:var(--soft);font-size:12px;font-weight:700}.status{border-radius:999px;padding:3px 8px;font-size:11px;font-weight:900;text-transform:uppercase}.status.draft{background:#fff7e6;color:var(--warning)}.status.published{background:var(--brand-soft);color:var(--brand)}.reader{background:var(--panel);border:1px solid var(--line);border-radius:22px;min-height:620px;box-shadow:var(--shadow);overflow:hidden}.reader-empty{height:100%;min-height:480px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:40px}.reader-head{padding:24px 28px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--panel-2),var(--panel))}.reader-head-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.reader h2{font-family:'Space Grotesk';font-size:34px;line-height:1.06;margin:15px 0 10px}.reader-actions{display:flex;gap:8px;flex-wrap:wrap}.document{padding:28px;max-width:880px}.document.ql-editor{font-family:var(--font-family);font-size:calc(var(--font-size) + 1px);line-height:1.72;color:var(--text);height:auto;overflow:visible}.document.ql-editor h1,.document.ql-editor h2,.document.ql-editor h3{font-family:'Space Grotesk';color:var(--text)}.document.ql-editor blockquote{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 12px 12px 0;color:var(--text);padding:13px 16px}.document.ql-editor img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line);cursor:zoom-in}.empty-state{background:var(--panel);border:1px dashed var(--line);border-radius:20px;padding:38px;text-align:center;color:var(--muted)}
 
 /* COMPOSER */
-.composer{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}.composer-head{padding:24px 26px;border-bottom:1px solid var(--line);background:var(--panel-2)}.composer-head h1{font-family:'Space Grotesk';font-size:31px;margin:0 0 6px}.composer-body{padding:24px 26px;display:grid;gap:18px}.composer-grid{display:grid;grid-template-columns:1fr 270px;gap:14px}.category-create{display:grid;grid-template-columns:1fr auto;gap:8px}.editor-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}.editor-card .ql-toolbar.ql-snow{border:0;border-bottom:1px solid var(--line);background:var(--panel-2);padding:10px;display:flex;flex-wrap:wrap;gap:2px}.editor-card .ql-container.ql-snow{border:0;font-family:var(--font-family);font-size:var(--font-size);color:var(--text)}.editor-card .ql-editor{min-height:470px;line-height:1.72;padding:22px}.editor-card .ql-editor.ql-blank:before{color:var(--soft);font-style:normal;left:22px;right:22px}.editor-card .ql-editor h1,.editor-card .ql-editor h2,.editor-card .ql-editor h3{font-family:'Space Grotesk';color:var(--text)}.editor-card .ql-editor blockquote{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 12px 12px 0;color:var(--text);padding:12px 16px}.editor-card .ql-editor img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line);cursor:pointer}.composer-foot{display:flex;gap:10px;justify-content:flex-end;padding:16px 26px;border-top:1px solid var(--line);background:var(--panel-2);position:sticky;bottom:0}
+.composer{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}.composer-head{padding:24px 26px;border-bottom:1px solid var(--line);background:var(--panel-2)}.composer-head{display:flex;align-items:flex-start;flex-wrap:wrap;gap:16px}.composer-heading{flex:1 1 300px;min-width:0}.composer-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-left:auto;max-width:100%}.composer-foot{flex-wrap:wrap}.composer-head h1{font-family:'Space Grotesk';font-size:31px;margin:0 0 6px}.composer-body{padding:24px 26px;display:grid;gap:18px}.composer-grid{display:grid;grid-template-columns:1fr 270px;gap:14px}.category-create{display:grid;grid-template-columns:1fr auto;gap:8px}.editor-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}.editor-card .ql-toolbar.ql-snow{border:0;border-bottom:1px solid var(--line);background:var(--panel-2);padding:10px;display:flex;flex-wrap:wrap;gap:2px}.editor-card .ql-container.ql-snow{border:0;font-family:var(--font-family);font-size:var(--font-size);color:var(--text)}.editor-card .ql-editor{min-height:470px;line-height:1.72;padding:22px}.editor-card .ql-editor.ql-blank:before{color:var(--soft);font-style:normal;left:22px;right:22px}.editor-card .ql-editor h1,.editor-card .ql-editor h2,.editor-card .ql-editor h3{font-family:'Space Grotesk';color:var(--text)}.editor-card .ql-editor blockquote{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 12px 12px 0;color:var(--text);padding:12px 16px}.editor-card .ql-editor img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line);cursor:pointer}.composer-foot{display:flex;gap:10px;justify-content:flex-end;padding:16px 26px;border-top:1px solid var(--line);background:var(--panel-2);position:sticky;bottom:0}
 .ql-textcolor svg{width:18px;height:18px}.ql-textcolor:hover .tc-bar{fill:var(--brand)}
 .color-pop{position:fixed;z-index:300;width:248px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(17,24,39,.28);padding:14px;animation:cpIn .12s ease}
 @keyframes cpIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -49,7 +49,7 @@
 .admin-grid{display:grid;grid-template-columns:minmax(330px,460px) 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head h2{font-family:'Space Grotesk';margin:0}.panel-body{padding:18px 20px}.user-list{display:grid;gap:9px}.user-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--panel-2);cursor:pointer}.user-row:hover,.user-row.active{border-color:var(--brand)}.settings-grid{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:12px}.setting-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}.setting-card label{display:block;font-weight:900;margin-bottom:8px}
 
 /* TOAST & MODAL */
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);background:var(--dark);color:var(--bg);border-radius:14px;padding:13px 18px;box-shadow:var(--shadow);font-weight:800;z-index:200;opacity:0;pointer-events:none;transition:.2s;max-width:min(90vw,640px);text-align:center}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.modal-back{position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:120;display:none;place-items:center;padding:22px}.modal-back.show{display:grid}.modal{width:min(820px,100%);background:var(--panel);border-radius:22px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.34);border:1px solid var(--line)}.modal-head,.modal-foot{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.modal-foot{border-bottom:0;border-top:1px solid var(--line);justify-content:flex-end}.modal-body{padding:18px}
+.category-label{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}dialog.category-manager{padding:0;color:var(--text);max-height:85vh;width:min(560px,calc(100% - 32px))}.category-manager::backdrop{background:rgba(15,23,42,.62)}.category-manager .modal-body{max-height:60vh;overflow:auto}.category-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.category-row-name{min-width:0;overflow-wrap:anywhere}.category-delete{color:var(--danger);flex-shrink:0}.category-delete svg{width:16px;height:16px}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);background:var(--dark);color:var(--bg);border-radius:14px;padding:13px 18px;box-shadow:var(--shadow);font-weight:800;z-index:200;opacity:0;pointer-events:none;transition:.2s;max-width:min(90vw,640px);text-align:center}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.modal-back{position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:120;display:none;place-items:center;padding:22px}.modal-back.show{display:grid}.modal{width:min(820px,100%);background:var(--panel);border-radius:22px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.34);border:1px solid var(--line)}.modal-head,.modal-foot{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.modal-foot{border-bottom:0;border-top:1px solid var(--line);justify-content:flex-end}.modal-body{padding:18px}
 
 /* IMAGE RESIZER */
 #imgResizer{position:fixed;pointer-events:none;border:2px solid var(--brand);z-index:99;display:none;border-radius:4px;box-shadow:0 0 0 1px rgba(14,140,126,.18)}#imgResizer .rh{position:absolute;width:12px;height:12px;background:var(--brand);border-radius:3px;pointer-events:all;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.25);border:1.5px solid #fff}.rh[data-dir="nw"]{top:-6px;left:-6px;cursor:nw-resize}.rh[data-dir="n"]{top:-6px;left:calc(50% - 6px);cursor:n-resize}.rh[data-dir="ne"]{top:-6px;right:-6px;cursor:ne-resize}.rh[data-dir="e"]{top:calc(50% - 6px);right:-6px;cursor:e-resize}.rh[data-dir="se"]{bottom:-6px;right:-6px;cursor:se-resize}.rh[data-dir="s"]{bottom:-6px;left:calc(50% - 6px);cursor:s-resize}.rh[data-dir="sw"]{bottom:-6px;left:-6px;cursor:sw-resize}.rh[data-dir="w"]{top:calc(50% - 6px);left:-6px;cursor:w-resize}
@@ -86,15 +86,27 @@
 .read-body .read-tag-row{display:flex;gap:10px;align-items:center;margin-bottom:18px}
 .read-body h1{font-family:'Space Grotesk';font-size:40px;line-height:1.08;margin:0 0 14px;color:var(--text)}
 .read-body .read-meta{color:var(--muted);font-size:14px;font-weight:600;display:flex;gap:18px;flex-wrap:wrap;margin-bottom:40px;padding-bottom:28px;border-bottom:1px solid var(--line)}
-.read-content{font-family:var(--font-family);font-size:calc(var(--font-size) + 1px);line-height:1.85;color:var(--text)}
-.read-content h1,.read-content h2,.read-content h3{font-family:'Space Grotesk';color:var(--text);margin-top:1.8em}
-.read-content p{margin:0 0 1.2em}
-.read-content blockquote{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 14px 14px 0;padding:16px 20px;margin:1.4em 0;color:var(--text)}
-.read-content img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line);margin:1em 0;display:block;cursor:zoom-in}
-.read-content ul,.read-content ol{padding-left:1.5em;margin:0 0 1.2em}
-.read-content li{margin-bottom:.4em}
+.read-content{font-family:var(--font-family);font-size:calc(var(--font-size) + 1px);line-height:1.7;color:var(--text)}
+.read-content h1,.read-content h2,.read-content h3{font-family:'Space Grotesk';color:var(--text);line-height:1.25;margin:1.1em 0 .5em}
+.read-content h1:first-child,.read-content h2:first-child,.read-content h3:first-child,.read-content p:first-child{margin-top:0}
+.read-content p{margin:0 0 .75em}
+.read-content p:last-child,.read-content ul:last-child,.read-content ol:last-child,.read-content blockquote:last-child,.read-content pre:last-child{margin-bottom:0}
+.read-content blockquote{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 14px 14px 0;padding:14px 18px;margin:.9em 0;color:var(--text)}
+.read-content blockquote p:last-child{margin-bottom:0}
+.read-content img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line);margin:.75em 0;display:block;cursor:zoom-in}
+.read-content ul,.read-content ol{padding-left:1.5em;margin:0 0 .75em}
+.read-content li{margin-bottom:.25em}
+.read-content li:last-child{margin-bottom:0}
+.read-content pre{margin:.9em 0}
 .read-content pre,.read-content code{background:var(--panel-2);border-radius:8px;padding:2px 6px;font-family:'JetBrains Mono',monospace;font-size:.9em}
 .read-content pre{padding:16px;overflow:auto}
+/* Empty/whitespace-only blocks (Quill emits <p><br></p> for a blank line):
+   one blank line = one natural line, no extra paragraph margin, and
+   consecutive blank lines never multiply (normalizer caps runs at one). */
+.read-content p.rich-empty,.read-content div.rich-empty,.read-content h1.rich-empty,.read-content h2.rich-empty,.read-content h3.rich-empty,.document p.rich-empty,.document div.rich-empty{margin:0!important;min-height:0}
+.read-content p.rich-empty br,.read-content div.rich-empty br,.document p.rich-empty br{line-height:inherit}
+.read-content p.rich-empty + p.rich-empty,.read-content div.rich-empty + div.rich-empty,.read-content p.rich-empty + div.rich-empty,.read-content div.rich-empty + p.rich-empty{display:none}
+.read-content p:empty,.read-content div:empty{margin:0;min-height:0}
 
 /* TTS controls */
 .tts-bar{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line);border-radius:16px;padding:10px 16px;box-shadow:0 2px 10px rgba(17,24,39,.04)}
@@ -109,6 +121,17 @@
 .tts-label{font-size:13px;font-weight:700;color:var(--muted);flex:1}
 .tts-progress{flex:1;height:6px;background:var(--line);border-radius:6px;overflow:hidden;min-width:80px}
 .tts-progress-inner{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));width:0%;transition:width .25s;border-radius:6px}
+.tts-bar[hidden]{display:none!important}
+/* Subtle "Listen to this post" toggle in article metadata — OFF by default */
+.tts-toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;user-select:none;white-space:nowrap}
+.tts-toggle:hover{color:var(--brand)}
+.tts-toggle input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tts-switch{position:relative;width:34px;height:20px;border-radius:999px;background:var(--line);border:1px solid var(--line);transition:.15s;flex-shrink:0}
+.tts-switch::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.15s}
+.tts-toggle input:checked + .tts-switch{background:var(--brand);border-color:var(--brand)}
+.tts-toggle input:checked + .tts-switch::after{transform:translateX(14px)}
+.tts-toggle input:focus-visible + .tts-switch{outline:2px solid var(--brand);outline-offset:2px}
+@media(max-width:650px){.tts-toggle{font-size:12px}.read-body .read-meta{gap:10px}}
 
 /* PROFILE PAGE */
 .profile-wrap{max-width:640px;margin:0 auto;padding:28px 24px}
@@ -131,7 +154,11 @@
   #printArea{display:block!important;position:static;padding:32px;font-family:var(--font-family);color:#000;background:#fff}
   #printArea h1{font-size:28px;margin:0 0 10px;font-family:'Space Grotesk',sans-serif}
   #printArea .print-meta{font-size:12px;color:#555;margin-bottom:28px;padding-bottom:14px;border-bottom:1px solid #ddd}
-  #printArea .print-content{font-size:15px;line-height:1.75}
+  #printArea .print-content{font-size:15px;line-height:1.7}
+  #printArea .print-content p{margin:0 0 .75em}
+  #printArea .print-content p:last-child{margin-bottom:0}
+  #printArea .print-content .rich-empty{margin:0!important;min-height:0}
+  #printArea .print-content .rich-empty + .rich-empty{display:none}
   #printArea .print-content img{max-width:100%;border-radius:6px;border:1px solid #ddd}
   #printArea .print-content blockquote{border-left:4px solid #0e8c7e;background:#f0faf8;padding:10px 14px;margin:12px 0}
   #printArea .print-content h1,#printArea .print-content h2,#printArea .print-content h3{font-family:'Space Grotesk',sans-serif}
@@ -161,6 +188,7 @@
   </main>
 </div>
 <div id="toast" class="toast"></div>
+<dialog id="categoryManager" class="modal category-manager" aria-labelledby="categoryManagerTitle"></dialog>
 <div id="cropModal" class="modal-back"></div>
 <div id="imgResizer">
   <div class="rh" data-dir="nw"></div>
@@ -322,8 +350,8 @@ async function loadApp(){
 }
 
 /* ─── CLIENT ROUTING ─── */
-const VIEW_PATHS = { gallery:'/gallery', drafts:'/drafts', bookmarks:'/bookmarks', compose:'/compose', profile:'/profile', settings:'/settings', admin:'/admin' };
-const PATH_VIEWS = { '/':'gallery', '/gallery':'gallery', '/drafts':'drafts', '/bookmarks':'bookmarks', '/compose':'compose', '/profile':'profile', '/settings':'settings', '/admin':'admin' };
+const VIEW_PATHS = { gallery:'/gallery', drafts:'/drafts', bookmarks:'/bookmarks', bin:'/bin', compose:'/compose', profile:'/profile', settings:'/settings', admin:'/admin' };
+const PATH_VIEWS = { '/':'gallery', '/gallery':'gallery', '/drafts':'drafts', '/bookmarks':'bookmarks', '/bin':'bin', '/compose':'compose', '/profile':'profile', '/settings':'settings', '/admin':'admin' };
 function viewToPath(view){ return VIEW_PATHS[view] || '/gallery'; }
 function pathToView(path){ return PATH_VIEWS[path.replace(/\/$/,'')||'/'] || null; }
 let _suppressUrlSync=false, _readerPushed=false;
@@ -379,7 +407,7 @@ async function loadEntries(){ state.entries = await request('/api/entries'); if(
 async function loadDrafts(){ try{ state.drafts = await request('/api/drafts'); }catch(e){ state.drafts=[]; } }
 async function loadCategories(){ state.categories = await request('/api/categories'); }
 function renderShell(){
-  const nav=[['gallery','Notes Gallery'],['drafts','My Drafts'],['bookmarks','Bookmarks'],['compose','Write a Note'],['profile','My Profile'],['settings','Preferences']];
+  const nav=[['gallery','Notes Gallery'],['drafts','My Drafts'],['bookmarks','Bookmarks'],['bin','Bin'],['compose','Write a Note'],['profile','My Profile'],['settings','Preferences']];
   if(state.user.role==='admin') nav.push(['admin','User Admin']);
   $('#nav').innerHTML = nav.map(([id,label])=>`<button class="${state.view===id?'active':''}" data-view="${id}">${label}</button>`).join('');
   $$('#nav button').forEach(b=>b.onclick=()=>goView(b.dataset.view));
@@ -391,7 +419,7 @@ function renderShell(){
   updateThemeIcon();
 }
 function setTop(title){ $('#topTitle').textContent=title; }
-function renderPage(){ syncUrl(); if(state.view==='gallery') return renderGallery(); if(state.view==='drafts') return renderDrafts(); if(state.view==='bookmarks') return renderBookmarks(); if(state.view==='compose') return renderComposer(); if(state.view==='profile') return renderProfile(); if(state.view==='admin') return renderAdmin(); if(state.view==='settings') return renderSettings(); return renderGallery(); }
+function renderPage(){ syncUrl(); $('#topCreate').style.display=state.view==='compose'?'none':''; if(state.view==='gallery') return renderGallery(); if(state.view==='drafts') return renderDrafts(); if(state.view==='bookmarks') return renderBookmarks(); if(state.view==='bin') return renderBin(); if(state.view==='compose') return renderComposer(); if(state.view==='profile') return renderProfile(); if(state.view==='admin') return renderAdmin(); if(state.view==='settings') return renderSettings(); return renderGallery(); }
 function filteredEntries(){
   let arr = state.entries.filter(e=>{
     if(state.filter!=='all' && e.tag!==state.filter) return false;
@@ -406,7 +434,7 @@ function filteredEntries(){
     if(!a.pinned&&b.pinned) return 1;
     if(state.sort==='oldest') return new Date(a.updatedAt)-new Date(b.updatedAt);
     if(state.sort==='title') return a.title.localeCompare(b.title);
-    if(state.sort==='category') return a.tag.localeCompare(b.tag);
+    if(state.sort==='category') return String(a.tag||'').localeCompare(String(b.tag||''));
     if(state.sort==='author') return String(a.createdBy?.name||'').localeCompare(String(b.createdBy?.name||''));
     if(state.sort==='status') return a.status.localeCompare(b.status);
     return byDate(a,b);
@@ -459,7 +487,7 @@ async function toggleBookmark(id, e){
 /* ─── EXPORT ─── */
 function exportNotePdf(e){
   const pa=$('#printArea');
-  pa.innerHTML=`<h1>${esc(e.title)}</h1><div class="print-meta"><span>Category: ${esc(e.tag)}</span> &nbsp;·&nbsp; <span>Status: ${e.status}</span> &nbsp;·&nbsp; <span>By ${esc(e.createdBy?.name||'System')}</span> &nbsp;·&nbsp; <span>Updated ${fmtDate(e.updatedAt)}</span></div><div class="print-content">${e.description||''}</div>`;
+  pa.innerHTML=`<h1>${esc(e.title)}</h1><div class="print-meta"><span>Category: ${esc(e.tag||'Uncategorized')}</span> &nbsp;·&nbsp; <span>Status: ${e.status}</span> &nbsp;·&nbsp; <span>By ${esc(e.createdBy?.name||'System')}</span> &nbsp;·&nbsp; <span>Updated ${fmtDate(e.updatedAt)}</span></div><div class="print-content">${normalizeRichHtml(e.description)||''}</div>`;
   pa.style.display='block';
   window.print();
   // restore after print dialog closes
@@ -516,7 +544,7 @@ function galleryCard(e, opts={}){
   return `<div class="gallery-card" data-id="${e._id}" style="--bar:${color}">
     <div class="gc-accent"></div>
     <div class="gc-body">
-      <div class="gc-meta"><span class="gc-cat"><span class="dot" style="background:${color}"></span>${esc(e.tag)}</span><div style="display:flex;gap:6px;align-items:center"><span class="status ${e.status}">${e.status}</span></div></div>
+      <div class="gc-meta"><span class="gc-cat"><span class="dot" style="background:${color}"></span>${esc(e.tag||'Uncategorized')}</span><div style="display:flex;gap:6px;align-items:center"><span class="status ${e.status}">${e.status}</span></div></div>
       <h3>${esc(e.title)}</h3>
       <p>${esc(e.descriptionText||'Image-only note')}</p>
       <div class="gc-meta"><span class="gc-date">${fmtDate(e.updatedAt)}</span></div>
@@ -553,6 +581,78 @@ function ttsStop(){
   if(elAudio){ try{ elAudio.pause(); }catch(e){} try{ elAudio.src=''; elAudio.load(); }catch(e){} elAudio=null; }
 }
 function ttsGetText(rp){ return $$('h1,h2,h3,p,li,blockquote',rp).map(el=>el.innerText).filter(Boolean).join(' ').slice(0,8000); }
+
+/* ─── Rich-text render normalization (display-only; stored note HTML is untouched) ───
+ * Quill emits one <p><br></p> per blank line, and pasted/edited content can
+ * accumulate runs of empty <p>/<div> blocks plus stray whitespace text nodes.
+ * The reader gives every <p> a bottom margin, so each empty block used to add a
+ * full line-height PLUS a full paragraph margin — one Enter looked huge and
+ * N blank lines multiplied. This normalizer:
+ *  - marks whitespace-only blocks (only <br>/&nbsp;/whitespace) with .rich-empty
+ *    so CSS renders them as a single natural blank line with no extra margin,
+ *  - drops stray top-level whitespace text nodes / comments (never a large gap),
+ *  - trims empty blocks at the start/end,
+ *  - caps interior runs of consecutive empty blocks at one,
+ *  - never touches lists, headings with text, images, links, quotes, tables. */
+function richBlockIsEmpty(el){
+  if(!el || el.nodeType!==1) return false;
+  const tag=el.tagName;
+  if(tag==='LI'||tag==='UL'||tag==='OL'||tag==='TABLE'||tag==='BLOCKQUOTE'||tag==='PRE') return false;
+  if(el.querySelector('img,table,hr,iframe,video,canvas,svg')) return false;
+  const text=(el.textContent||'').replace(/[\u00a0\u200b\s]/g,'');
+  if(text) return false;
+  return /^(P|DIV|H1|H2|H3|H4|H5|H6)$/.test(tag);
+}
+function normalizeRichHtml(html){
+  const src=String(html||'');
+  if(!src.trim()) return src;
+  const tpl=document.createElement('template');
+  tpl.innerHTML=src;
+  const frag=tpl.content;
+  // Mark every empty block so CSS (incl. :empty fallback) renders one neat line.
+  $$('p,div,h1,h2,h3,h4,h5,h6',frag).forEach(el=>{ if(richBlockIsEmpty(el)) el.classList.add('rich-empty'); });
+  // Top-level pass: drop whitespace-only text nodes/comments, trim edge
+  // empties, and collapse interior empty runs to a single blank line.
+  const kids=[...frag.childNodes];
+  const isTopEmpty=n=>{
+    if(!n) return true;
+    if(n.nodeType===8) return true; // comment
+    if(n.nodeType===3) return !n.textContent.replace(/[\u00a0\u200b\s]/g,''); // stray whitespace
+    if(n.nodeType===1){
+      if(n.tagName==='BR') return true; // bare <br> between blocks = blank line
+      if(/^(P|DIV|H1|H2|H3|H4|H5|H6)$/.test(n.tagName)) return n.classList.contains('rich-empty');
+    }
+    return false;
+  };
+  let start=0; while(start<kids.length && isTopEmpty(kids[start])) start++;
+  let end=kids.length-1; while(end>=start && isTopEmpty(kids[end])) end--;
+  const out=document.createElement('div');
+  let prevEmpty=false;
+  for(let i=start;i<=end;i++){
+    const n=kids[i];
+    if(isTopEmpty(n)){
+      if(n.nodeType===1 && n.classList && n.classList.contains('rich-empty')){
+        if(prevEmpty) continue; // cap runs: 2+ blank lines render as one
+        prevEmpty=true;
+        out.appendChild(n);
+        continue;
+      }
+      if(n.nodeType===1 && n.tagName==='BR'){
+        if(prevEmpty) continue;
+        prevEmpty=true;
+        const spacer=document.createElement('p');
+        spacer.className='rich-empty';
+        spacer.appendChild(document.createElement('br'));
+        out.appendChild(spacer);
+        continue;
+      }
+      continue; // stray whitespace text / comments are dropped, never a gap
+    }
+    prevEmpty=false;
+    out.appendChild(n);
+  }
+  return out.innerHTML;
+}
 
 function setupTts(rp, text){
   const playBtn=$('#ttsPlay',rp), pauseBtn=$('#ttsPause',rp),
@@ -610,7 +710,7 @@ function openNoteFs(id, opts={}){
     <div class="read-topbar">
       <button class="read-back-btn" id="readBackBtn">← Back</button>
       <div style="display:flex;align-items:center;gap:8px">
-        <span class="pill" style="padding:3px 10px"><span class="dot" style="background:${color}"></span>${esc(e.tag)}</span>
+        <span class="pill" style="padding:3px 10px"><span class="dot" style="background:${color}"></span>${esc(e.tag||'Uncategorized')}</span>
         <span class="status ${e.status}">${e.status}</span>
       </div>
       <div class="read-topbar-actions">
@@ -625,8 +725,9 @@ function openNoteFs(id, opts={}){
       <div class="read-meta">
         <span>By ${esc(e.createdBy?.name||'System')}</span>
         <span>Updated ${fmtDate(e.updatedAt)}</span>
+        <label class="tts-toggle" id="ttsToggleWrap" hidden><span>🔊 Listen to this post</span><input type="checkbox" id="ttsListenToggle" aria-label="Listen to this post"><span class="tts-switch" aria-hidden="true"></span></label>
       </div>
-      <div class="tts-bar" style="margin-bottom:32px">
+      <div class="tts-bar" id="ttsBar" hidden style="margin-bottom:32px">
         <span class="tts-listen-label">🎧 Listen</span>
         <button class="tts-btn" id="ttsPlay" title="Play">${playIcon}</button>
         <button class="tts-btn" id="ttsPause" title="Pause / Resume" style="display:none">${pauseIcon}</button>
@@ -635,13 +736,40 @@ function openNoteFs(id, opts={}){
         <span class="tts-time" id="ttsTime">0:00</span>
         <div class="tts-progress"><div class="tts-progress-inner" id="ttsProgress"></div></div>
       </div>
-      <div class="read-content ql-editor">${e.description||'<p>No content</p>'}</div>
+      <div class="read-content ql-editor">${normalizeRichHtml(e.description)||'<p>No content</p>'}</div>
     </div>`;
   rp.classList.add('show');
   window.scrollTo(0,0);
 
   const ttsText = ttsGetText(rp);
   setupTts(rp, ttsText);
+
+  // "Listen to this post" toggle: OFF by default per note, no persistence.
+  // Only show the toggle when the note has speakable text; the player stays
+  // hidden until the user explicitly enables it (no autoplay on toggle ON).
+  const ttsToggleWrap = $('#ttsToggleWrap', rp);
+  const ttsToggle = $('#ttsListenToggle', rp);
+  const ttsBar = $('#ttsBar', rp);
+  const ttsHasAudio = !!(ttsText && ttsText.trim());
+  if(ttsToggleWrap && ttsToggle && ttsBar){
+    ttsToggle.checked = false;
+    ttsBar.hidden = true;
+    ttsToggleWrap.hidden = !ttsHasAudio;
+    ttsToggle.onchange = ()=>{
+      if(ttsToggle.checked){
+        ttsBar.hidden = false; // user must still press Play; setupTts does not autoplay
+      }else{
+        ttsStop();
+        const playBtn=$('#ttsPlay',rp), pauseBtn=$('#ttsPause',rp),
+              progress=$('#ttsProgress',rp), timeEl=$('#ttsTime',rp);
+        if(playBtn) playBtn.style.display='';
+        if(pauseBtn) pauseBtn.style.display='none';
+        if(progress) progress.style.width='0%';
+        if(timeEl) timeEl.textContent='0:00';
+        ttsBar.hidden = true;
+      }
+    };
+  }
 
   $('#readBackBtn').onclick = exitReader;
 
@@ -654,7 +782,7 @@ function openNoteFs(id, opts={}){
   const editBtn=$('#readEditBtn',rp);
   if(editBtn) editBtn.onclick=()=>{ closeReadPage(); state.view='compose'; state.editingId=e._id; renderShell(); renderPage(); };
   const delBtn=$('#readDelBtn',rp);
-  if(delBtn) delBtn.onclick=async()=>{ if(!confirm('Delete this note permanently?')) return; try{ await request('/api/entries/'+e._id,{method:'DELETE'}); await Promise.all([loadEntries(),loadAuthors(),loadDrafts()]); closeReadPage(); toast('Note deleted'); renderPage(); }catch(err){ toast(err.error||'Delete failed'); } };
+  if(delBtn) delBtn.onclick=async()=>{ if(!confirm('Move this note to Bin? You can restore it within 120 days.')) return; try{ await request('/api/entries/'+e._id,{method:'DELETE'}); await Promise.all([loadEntries(),loadAuthors(),loadDrafts()]); closeReadPage(); toast('Note moved to Bin'); renderPage(); }catch(err){ toast(err.error||'Delete failed'); } };
   $$('.read-content img', rp).forEach(img=>img.onclick=()=>openLightbox(img.src, $$('.read-content img', rp)));
   $$('.read-content a', rp).forEach(a=>{ a.target='_blank'; a.rel='noopener noreferrer'; });
 }
@@ -688,13 +816,44 @@ function renderBookmarks(){
   wireGalleryBookmarks();
 }
 
+/* ─── BIN VIEW ─── */
+let binRenderVersion=0;
+async function renderBin(){
+  const version=++binRenderVersion;
+  setTop('Bin');
+  $('#page').className='notes-gallery-page';
+  const header='<div class="ng-hero"><h1>Bin</h1><p>Deleted notes stay here for 120 days. Restore a note before its deletion date to keep it.</p></div>';
+  $('#page').innerHTML=header+'<div class="empty-state">Loading bin…</div>';
+  try {
+    const entries=await request('/api/bin');
+    if(state.view!=='bin'||version!==binRenderVersion) return;
+    $('#page').innerHTML=header+`<div class="gallery-grid">${entries.length?entries.map(e=>`<div class="gallery-card">
+      <div class="gc-body"><div class="gc-meta"><span>${esc(e.tag||'Uncategorized')}</span><span>${e.status==='draft'?'Draft':'Published'}</span></div>
+      <h3>${esc(e.title)}</h3><p>${esc(e.descriptionText)}</p>
+      <div class="gc-meta">Deleted ${fmtDate(e.deletedAt)}</div><div class="gc-meta">Permanently deleted ${fmtDate(e.purgeAt)}</div></div>
+      <div class="gc-footer"><span>${esc(e.createdBy?.name||'System')}</span><button class="btn secondary small" data-restore="${esc(e._id)}">Restore</button></div>
+    </div>`).join(''):'<div class="empty-state" style="grid-column:1/-1">Your bin is empty.</div>'}</div>`;
+    $$('[data-restore]').forEach(button=>button.onclick=async()=>{
+      button.disabled=true;
+      try {
+        await request('/api/bin/'+button.dataset.restore+'/restore',{method:'POST'});
+        await Promise.all([loadEntries(),loadDrafts(),loadAuthors()]);
+        toast('Note restored');
+        if(state.view==='bin') await renderBin();
+      } catch(err){ toast(err.error||'Could not restore note'); button.disabled=false; }
+    });
+  } catch(err){
+    if(state.view==='bin'&&version===binRenderVersion) $('#page').innerHTML=header+`<div class="empty-state">${esc(err.error||'Could not load bin. Please try again.')}</div>`;
+  }
+}
+
 /* ─── DRAFTS VIEW (private to creator) ─── */
 function draftCard(e){
   const color=colorFor(e.tag);
   return `<div class="gallery-card" data-id="${e._id}" style="--bar:${color}">
     <div class="gc-accent"></div>
     <div class="gc-body">
-      <div class="gc-meta"><span class="gc-cat"><span class="dot" style="background:${color}"></span>${esc(e.tag)}</span><span class="status draft">Draft</span></div>
+      <div class="gc-meta"><span class="gc-cat"><span class="dot" style="background:${color}"></span>${esc(e.tag||'Uncategorized')}</span><span class="status draft">Draft</span></div>
       <h3>${esc(e.title||'Untitled draft')}</h3>
       <p>${esc(e.descriptionText||'Empty draft')}</p>
       <div class="gc-meta"><span class="gc-date">Last edited ${fmtDate(e.updatedAt)}</span></div>
@@ -716,7 +875,7 @@ function renderDrafts(){
     <div class="ng-hero"><h1>My Drafts</h1><p>Private to you — <b>${arr.length}</b> draft${arr.length!==1?'s':''}. Only you can see, edit, publish or delete these.</p></div>
     <div class="gallery-grid">${arr.length?arr.map(draftCard).join(''):'<div class="empty-state" style="grid-column:1/-1">No drafts yet. Use <b>Write a Note</b> and choose <b>Save Draft</b> to keep work private until you publish.</div>'}</div>`;
   $$('[data-draft-edit]').forEach(b=>b.onclick=()=>{ state.editingId=b.dataset.draftEdit; state.view='compose'; renderShell(); renderPage(); });
-  $$('[data-draft-del]').forEach(b=>b.onclick=async()=>{ if(!confirm('Delete this draft permanently?')) return; try{ await request('/api/entries/'+b.dataset.draftDel,{method:'DELETE'}); await loadDrafts(); toast('Draft deleted'); renderDrafts(); }catch(err){ toast(err.error||'Could not delete draft'); } });
+  $$('[data-draft-del]').forEach(b=>b.onclick=async()=>{ if(!confirm('Move this draft to Bin? You can restore it within 120 days.')) return; try{ await request('/api/entries/'+b.dataset.draftDel,{method:'DELETE'}); await loadDrafts(); toast('Draft moved to Bin'); renderDrafts(); }catch(err){ toast(err.error||'Could not delete draft'); } });
   $$('[data-draft-publish]').forEach(b=>b.onclick=async()=>publishDraft(b.dataset.draftPublish));
   $$('.gallery-card').forEach(c=>c.onclick=e=>{ if(e.target.closest('button')) return; state.editingId=c.dataset.id; state.view='compose'; renderShell(); renderPage(); });
 }
@@ -814,10 +973,10 @@ function renderNotes(){ setTop('Playbook Notes');
   $$('.note-card').forEach(c=>c.onclick=()=>{ state.selectedId=c.dataset.id; renderNotes(); });
   wireReaderActions(selected);
 }
-function noteCard(e){ return `<div class="note-card ${state.selectedId===e._id?'active':''}" data-id="${e._id}" style="--bar:${colorFor(e.tag)}"><h3>${esc(e.title)}</h3><p>${esc(e.descriptionText||'Image-only note')}</p><div class="note-meta"><span class="pill" style="padding:3px 8px"><span class="dot" style="background:${colorFor(e.tag)}"></span>${esc(e.tag)}</span><span class="status ${e.status}">${e.status}</span><span>By ${esc(e.createdBy?.name||'System')}</span><span>${fmtDate(e.updatedAt)}</span></div></div>`; }
+function noteCard(e){ return `<div class="note-card ${state.selectedId===e._id?'active':''}" data-id="${e._id}" style="--bar:${colorFor(e.tag)}"><h3>${esc(e.title)}</h3><p>${esc(e.descriptionText||'Image-only note')}</p><div class="note-meta"><span class="pill" style="padding:3px 8px"><span class="dot" style="background:${colorFor(e.tag)}"></span>${esc(e.tag||'Uncategorized')}</span><span class="status ${e.status}">${e.status}</span><span>By ${esc(e.createdBy?.name||'System')}</span><span>${fmtDate(e.updatedAt)}</span></div></div>`; }
 function readerEmpty(){ return `<div class="reader-empty"><div><h2>Select a note</h2><p>Choose any playbook item from the left.</p></div></div>`; }
-function readerHtml(e){ return `<div class="reader-head"><div class="reader-head-top"><div><span class="pill"><span class="dot" style="background:${colorFor(e.tag)}"></span>${esc(e.tag)}</span> <span class="status ${e.status}">${e.status}</span><h2>${esc(e.title)}</h2><div class="note-meta"><span>Created by ${esc(e.createdBy?.name||'System')}</span><span>Updated ${fmtDate(e.updatedAt)}</span></div></div><div class="reader-actions">${e.canEdit?'<button class="btn secondary small" id="editNote">Edit</button>':''}${e.canDelete?'<button class="btn danger small" id="deleteNote">Delete</button>':''}<button class="btn secondary small" id="openFsReader">Full screen</button></div></div></div><div class="document ql-editor">${e.description||'<p>No description</p>'}</div>`; }
-function wireReaderActions(e){ if(!e) return; const edit=$('#editNote'); if(edit) edit.onclick=()=>{ state.view='compose'; state.editingId=e._id; renderShell(); renderPage(); }; const del=$('#deleteNote'); if(del) del.onclick=async()=>{ if(!confirm('Delete this note permanently?')) return; try{ await request('/api/entries/'+e._id,{method:'DELETE'}); state.entries=state.entries.filter(x=>x._id!==e._id); state.selectedId=state.entries[0]?._id||null; toast('Note deleted'); renderNotes(); }catch(err){ toast(err.error||'Delete failed'); } }; const fs=$('#openFsReader'); if(fs) fs.onclick=()=>openNoteFs(e._id); $$('.document img').forEach(img=>img.onclick=()=>openLightbox(img.src, $$('.document img'))); }
+function readerHtml(e){ return `<div class="reader-head"><div class="reader-head-top"><div><span class="pill"><span class="dot" style="background:${colorFor(e.tag)}"></span>${esc(e.tag||'Uncategorized')}</span> <span class="status ${e.status}">${e.status}</span><h2>${esc(e.title)}</h2><div class="note-meta"><span>Created by ${esc(e.createdBy?.name||'System')}</span><span>Updated ${fmtDate(e.updatedAt)}</span></div></div><div class="reader-actions">${e.canEdit?'<button class="btn secondary small" id="editNote">Edit</button>':''}${e.canDelete?'<button class="btn danger small" id="deleteNote">Delete</button>':''}<button class="btn secondary small" id="openFsReader">Full screen</button></div></div></div><div class="document ql-editor">${normalizeRichHtml(e.description)||'<p>No description</p>'}</div>`; }
+function wireReaderActions(e){ if(!e) return; const edit=$('#editNote'); if(edit) edit.onclick=()=>{ state.view='compose'; state.editingId=e._id; renderShell(); renderPage(); }; const del=$('#deleteNote'); if(del) del.onclick=async()=>{ if(!confirm('Move this note to Bin? You can restore it within 120 days.')) return; try{ await request('/api/entries/'+e._id,{method:'DELETE'}); state.entries=state.entries.filter(x=>x._id!==e._id); state.selectedId=state.entries[0]?._id||null; toast('Note moved to Bin'); renderNotes(); }catch(err){ toast(err.error||'Delete failed'); } }; const fs=$('#openFsReader'); if(fs) fs.onclick=()=>openNoteFs(e._id); $$('.document img').forEach(img=>img.onclick=()=>openLightbox(img.src, $$('.document img'))); }
 
 /* ─── LIGHTBOX (multi-image nav + zoom/pan) ─── */
 let lbImages=[], lbIndex=0, lbZoomed=false, lbScale=1, lbPanX=0, lbPanY=0;
@@ -944,9 +1103,11 @@ function openAdvancedColorPicker(q, btn){
 
 function renderComposer(){ const edit=state.entries.find(e=>e._id===state.editingId)||state.drafts.find(e=>e._id===state.editingId); setTop(edit?'Edit Note':'Write a Note');
   const alreadyPublished = edit?.status === 'published';
+  const actionButtons=(suffix='')=>`<button type="button" class="btn secondary" id="cancelCompose${suffix}" data-compose-action="cancel">Cancel</button>${alreadyPublished?'':`<button type="button" class="btn secondary" id="saveDraft${suffix}" data-compose-action="draft">Save Draft</button>`}<button type="button" class="btn" id="publishNote${suffix}" data-compose-action="published">${alreadyPublished?'Save Changes':'Publish'}</button>`;
   $('#page').className='page';
-  $('#page').innerHTML = `<div class="composer"><div class="composer-head" style="display:flex;align-items:flex-start;gap:16px"><button class="read-back-btn" id="composeBackBtn" style="margin-top:4px;flex-shrink:0">← Back</button><div><h1>${edit?'Edit Note':'Write a New Note'}</h1><p class="muted">Use headings, bold text, bullets, numbered steps, quotes, links, alignment, and inline images.${alreadyPublished?' This note is published — edits go live immediately.':' Save as draft or publish when ready.'}</p></div></div><div class="composer-body"><div class="composer-grid"><div><label class="muted"><b>Title</b></label><input class="input" id="noteTitle" value="${esc(edit?.title||'')}"></div><div><label class="muted"><b>Category</b></label><select class="select" id="noteCat">${state.categories.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select></div></div><div class="category-create"><input class="input" id="newCat" placeholder="Create category"><button class="btn secondary" id="addCat">Add Category</button></div><div class="editor-card"><div id="editor"></div></div><div id="wc" style="text-align:right;font-size:12px;color:var(--muted);font-weight:700;padding:6px 4px 0">0 words · 0 characters</div></div><div class="composer-foot"><button class="btn secondary" id="cancelCompose">Cancel</button>${alreadyPublished?'':`<button class="btn secondary" id="saveDraft">Save Draft</button>`}<button class="btn" id="publishNote">${alreadyPublished?'Save Changes':'Publish'}</button></div></div>`;
-  $('#noteCat').value = edit?.tag || state.categories[0]?.name || 'General';
+  $('#page').innerHTML = `<div class="composer"><div class="composer-head"><button class="read-back-btn" id="composeBackBtn" style="margin-top:4px;flex-shrink:0">← Back</button><div class="composer-heading"><h1>${edit?'Edit Note':'Write a New Note'}</h1><p class="muted">Use headings, bold text, bullets, numbered steps, quotes, links, alignment, and inline images.${alreadyPublished?' This note is published — edits go live immediately.':' Save as draft or publish when ready.'}</p></div><div class="composer-actions">${actionButtons('Top')}</div></div><div class="composer-body"><div class="composer-grid"><div><label class="muted"><b>Title</b></label><input class="input" id="noteTitle" value="${esc(edit?.title||'')}"></div><div><div class="category-label"><label class="muted" for="noteCat"><b>Category</b></label>${state.user.role==='admin'?'<button type="button" class="btn ghost small" id="manageCategories">Manage Categories</button>':''}</div><select class="select" id="noteCat">${categoryOptions()}</select></div></div><div class="category-create"><input class="input" id="newCat" placeholder="Create category"><button class="btn secondary" id="addCat">Add Category</button></div><div class="editor-card"><div id="editor"></div></div><div id="wc" style="text-align:right;font-size:12px;color:var(--muted);font-weight:700;padding:6px 4px 0">0 words · 0 characters</div></div><div class="composer-foot">${actionButtons()}</div></div>`;
+  $('#noteCat').value = edit ? (edit.tag || '') : (state.categories[0]?.name || '');
+  const manageCategories=$('#manageCategories'); if(manageCategories) manageCategories.onclick=openCategoryManager;
   quill = new Quill('#editor', { theme:'snow', placeholder:'Write the complete playbook item here…', modules:{ history:{ delay:400, maxStack:100, userOnly:true }, toolbar:{ container:[[{header:[1,2,3,4,false]}],['bold','italic','underline','strike','blockquote'],['textcolor'],[{list:'ordered'},{list:'bullet'}],[{align:[]}],['link','image'],['undo','redo']], handlers:{ image:()=>chooseImageForQuill(), undo(){ this.quill.history.undo(); }, redo(){ this.quill.history.redo(); }, textcolor(){ openAdvancedColorPicker(this.quill, this.container.querySelector('.ql-textcolor')); },
     link(value){ if(value){ let url=prompt('Enter URL:','https://'); if(!url) return; if(url&&!/^https?:\/\//i.test(url)) url='https://'+url; const range=this.quill.getSelection(); if(range) this.quill.formatText(range.index,range.length,'link',url); }else{ this.quill.format('link',false); } }
     } } } });
@@ -961,7 +1122,7 @@ function renderComposer(){ const edit=state.entries.find(e=>e._id===state.editin
   // restore draft from localStorage for new notes
   if(!edit){
     const dt=localStorage.getItem('im_draft_title'), dh=localStorage.getItem('im_draft_html'), dc=localStorage.getItem('im_draft_cat');
-    if(dt||dh){ if(dt) $('#noteTitle').value=dt; if(dh) quill.root.innerHTML=dh; if(dc && state.categories.find(c=>c.name===dc)) $('#noteCat').value=dc; }
+    if(dt||dh){ if(dt) $('#noteTitle').value=dt; if(dh) quill.root.innerHTML=dh; if(dc!==null) $('#noteCat').value=state.categories.some(c=>c.name===dc)?dc:''; }
   }
   let _draftTimer=null;
   function autosaveDraft(){ if(edit) return; clearTimeout(_draftTimer); _draftTimer=setTimeout(()=>{ try{ const html=quill.root.innerHTML; const title=$('#noteTitle').value; const empty=!title.trim() && !quill.getText().trim() && !/<img\b/i.test(html); if(empty){ clearDraftStorage(); return; } localStorage.setItem('im_draft_title',title); localStorage.setItem('im_draft_cat',$('#noteCat').value); /* skip caching huge pasted base64 images to avoid quota errors */ localStorage.setItem('im_draft_html', html.length>1500000 ? '' : html); }catch(e){} },500); }
@@ -969,12 +1130,74 @@ function renderComposer(){ const edit=state.entries.find(e=>e._id===state.editin
   $('#noteCat').onchange=autosaveDraft;
   quill.on('text-change',()=>{ updateWc(); autosaveDraft(); }); updateWc();
   $('#addCat').onclick=addCategoryFromComposer;
-  $('#composeBackBtn').onclick=()=>{ if(!edit) clearDraftStorage(); state.view='gallery'; renderShell(); renderPage(); };
-  $('#cancelCompose').onclick=()=>{ if(!edit) clearDraftStorage(); state.view='gallery'; renderShell(); renderPage(); };
-  const draftBtn=$('#saveDraft'); if(draftBtn) draftBtn.onclick=()=>saveNote('draft');
-  $('#publishNote').onclick=()=>saveNote('published');
+  const cancelCompose=()=>{ if(!edit) clearDraftStorage(); state.view='gallery'; renderShell(); renderPage(); };
+  const actions={cancel:cancelCompose, draft:()=>saveNote('draft'), published:()=>saveNote('published')};
+  $('#composeBackBtn').onclick=cancelCompose;
+  $$('[data-compose-action]').forEach(button=>{ button.onclick=actions[button.dataset.composeAction]; });
 }
-async function addCategoryFromComposer(){ const name=$('#newCat').value.trim(); if(!name) return; try{ const c=await request('/api/categories',{method:'POST',body:JSON.stringify({name})}); await loadCategories(); const sel=$('#noteCat'); sel.innerHTML=state.categories.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}</option>`).join(''); sel.value=c.name; $('#newCat').value=''; toast('Category added'); }catch(err){ toast(err.error||'Category failed'); } }
+function categoryOptions(){ return '<option value="">Uncategorized</option>'+state.categories.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join(''); }
+function refreshCategorySelector(selected=$('#noteCat')?.value||''){
+  const select=$('#noteCat'); if(!select) return;
+  select.innerHTML=categoryOptions();
+  select.value=state.categories.some(c=>c.name===selected)?selected:'';
+}
+async function addCategoryFromComposer(){
+  const name=$('#newCat').value.trim(); if(!name) return;
+  try{
+    const category=await request('/api/categories',{method:'POST',body:JSON.stringify({name})});
+    await loadCategories(); refreshCategorySelector(category.name); $('#noteCat').dispatchEvent(new Event('change'));
+    $('#newCat').value=''; toast('Category added');
+  }catch(err){ toast(err.error||'Category failed'); }
+}
+async function openCategoryManager(){
+  const modal=$('#categoryManager');
+  modal.innerHTML='<div class="modal-head"><strong id="categoryManagerTitle">Manage Categories</strong><button type="button" class="btn secondary small" id="closeCategoryManager">Close</button></div><div class="modal-body" id="categoryManagerBody">Loading categories…</div>';
+  $('#closeCategoryManager').onclick=()=>modal.close();
+  modal.onclose=()=>$('#manageCategories')?.focus();
+  if(!modal.open) modal.showModal();
+  try{
+    const categories=await request('/api/categories/manage');
+    if(!modal.open) return;
+    $('#categoryManagerBody').innerHTML='<p class="muted">System categories are protected. Deleting a custom category keeps all its notes.</p><div id="categoryManagerError" role="alert"></div>'+categories.map(c=>`<div class="category-row"><span class="category-row-name">${esc(c.name)}${c.deleting?' <small>(deletion pending)</small>':''}</span>${c.isSystem?'<span class="muted">System</span>':`<button type="button" class="btn ghost small category-delete" data-delete-category="${esc(c._id)}" aria-label="Delete ${esc(c.name)}" title="Delete category"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>`}</div>`).join('');
+    $$('[data-delete-category]').forEach(button=>button.onclick=async()=>{
+      button.disabled=true;
+      try{
+        const category=categories.find(c=>c._id===button.dataset.deleteCategory);
+        const usage=await request('/api/categories/'+category._id+'/usage');
+        if(modal.open) confirmCategoryDeletion(category,usage.noteCount);
+      }catch(err){ $('#categoryManagerError').textContent=err.error||'Could not check category usage. Please try again.'; button.disabled=false; }
+    });
+  }catch(err){ if(modal.open) $('#categoryManagerBody').innerHTML=`<p role="alert">${esc(err.error||'Could not load categories. Close and try again.')}</p>`; }
+}
+function confirmCategoryDeletion(category,noteCount){
+  const modal=$('#categoryManager');
+  $('#categoryManagerTitle').textContent='Delete category?';
+  $('#categoryManagerBody').innerHTML=`<p>Delete <b>${esc(category.name)}</b>?</p><p><b>${noteCount} note${noteCount===1?'':'s'}</b> currently use this category, including drafts and notes in Bin. They will become <b>Uncategorized</b>. No notes or images will be deleted.</p><div id="categoryManagerError" role="alert"></div><div class="modal-foot"><button type="button" class="btn secondary" id="cancelCategoryDelete">Cancel</button><button type="button" class="btn danger" id="confirmCategoryDelete">Delete category</button></div>`;
+  $('#cancelCategoryDelete').onclick=openCategoryManager;
+  $('#cancelCategoryDelete').focus();
+  $('#confirmCategoryDelete').onclick=async()=>{
+    const button=$('#confirmCategoryDelete'); button.disabled=true;
+    try{
+      await request('/api/categories/'+category._id,{method:'DELETE',body:JSON.stringify({confirmed:true,noteCount})});
+      const matches=tag=>String(tag||'').toLowerCase()===category.name.toLowerCase();
+      state.categories=state.categories.filter(c=>c._id!==category._id);
+      for(const note of [...state.entries,...state.drafts]) if(matches(note.tag)) note.tag=null;
+      if(matches(state.filter)) state.filter='all';
+      if(matches(localStorage.getItem('im_draft_cat'))) localStorage.setItem('im_draft_cat','');
+      refreshCategorySelector();
+      $('#noteCat')?.dispatchEvent(new Event('change'));
+      toast('Category deleted. All notes kept.');
+      try{ await Promise.all([loadCategories(),loadEntries(),loadDrafts()]); refreshCategorySelector(); }
+      catch(err){ toast('Category deleted. Could not refresh all lists; reload to sync.'); }
+      if(modal.open) await openCategoryManager();
+    }catch(err){
+      if(!modal.open) return;
+      if(Number.isInteger(err.noteCount)) confirmCategoryDeletion(category,err.noteCount);
+      $('#categoryManagerError').textContent=err.error||'Could not delete category. Please try again.';
+      button.disabled=false;
+    }
+  };
+}
 function clearDraftStorage(){ ['im_draft_title','im_draft_html','im_draft_cat'].forEach(k=>localStorage.removeItem(k)); }
 let _savingNote=false;
 async function saveNote(status){
@@ -983,8 +1206,8 @@ async function saveNote(status){
   if(!title) return toast('Title is required');
   if(!quill.getText().trim() && !/<img\b/i.test(description)) return toast('Description is required');
   _savingNote=true;
-  const pubBtn=$('#publishNote'), draftBtn=$('#saveDraft');
-  if(pubBtn){ pubBtn.disabled=true; } if(draftBtn){ draftBtn.disabled=true; }
+  const saveButtons=$$('[data-compose-action="draft"], [data-compose-action="published"]');
+  saveButtons.forEach(button=>{ button.disabled=true; });
   try{
     try{ description=await uploadInlineBase64Images(description); }catch(err){ toast(err.error||'Image upload failed'); return; }
     const body=JSON.stringify({title,tag,description,status});
@@ -997,7 +1220,7 @@ async function saveNote(status){
     toast(status==='draft'?'Draft saved':'Note published');
     renderShell(); renderPage();
   }catch(err){ toast(err.error||'Could not save note'); }
-  finally{ _savingNote=false; const pb=$('#publishNote'), db=$('#saveDraft'); if(pb) pb.disabled=false; if(db) db.disabled=false; }
+  finally{ _savingNote=false; saveButtons.forEach(button=>{ button.disabled=false; }); }
 }
 
 /* ─── IMAGE HANDLING ─── */

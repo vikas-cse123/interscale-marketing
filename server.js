@@ -25,6 +25,7 @@ const OAUTH_STATE_COOKIE = 'im_oauth_state';
 const SESSION_DAYS = Number(process.env.SESSION_DAYS || 7);
 const OTP_MINUTES = Number(process.env.OTP_MINUTES || 10);
 const JSON_BACKUP_PATH = path.join(__dirname, 'data', 'entries.json');
+const BIN_RETENTION_MS = 120 * 24 * 60 * 60 * 1000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
 const SMTP_USER = process.env.SMTP_USER || process.env.GMAIL_USER || process.env.EMAIL_USER || process.env.MAIL_USER || '';
 const SMTP_PASS = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || process.env.GMAIL_PASS || process.env.EMAIL_PASS || process.env.MAIL_PASS || '';
@@ -175,6 +176,7 @@ const otpSchema = new mongoose.Schema({
 const categorySchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, unique: true, maxlength: 40 },
   color: { type: String, default: '#0E8C7E' },
+  deleting: { type: Boolean, default: false },
 }, { timestamps: true });
 
 const entrySchema = new mongoose.Schema({
@@ -187,6 +189,8 @@ const entrySchema = new mongoose.Schema({
   draft: { type: Boolean, default: false },
   pinned: { type: Boolean, default: false, index: true },
   pinnedAt: { type: Date, default: null },
+  deletedAt: { type: Date, default: null, index: true },
+  purgeAt: { type: Date, default: null, index: true },
 
   // Legacy fields kept only so older data does not break.
   symptom: { type: String, default: '' },
@@ -305,7 +309,7 @@ function requireRole(...roles) {
   };
 }
 function canEditEntry(user, entry) {
-  if (!user || !entry) return false;
+  if (!user || !entry || entry.deletedAt) return false;
   if (user.role === 'admin') return true;
   const authorId = entry.createdBy?._id ? String(entry.createdBy._id) : String(entry.createdBy || '');
   return authorId === String(user._id);
@@ -338,7 +342,7 @@ function serializeEntry(entry, user = null) {
   return {
     _id: String(e._id),
     title: e.title,
-    tag: e.tag || 'General',
+    tag: e.tag || null,
     description,
     descriptionText: plainTextFromHtml(description),
     status: e.status || (e.draft ? 'draft' : 'published'),
@@ -351,6 +355,8 @@ function serializeEntry(entry, user = null) {
     createdAt: e.createdAt,
     updatedAt: e.updatedAt,
     publishedAt: e.publishedAt,
+    deletedAt: e.deletedAt || null,
+    purgeAt: e.purgeAt || null,
   };
 }
 function imageIdsFromHtml(html) {
@@ -370,6 +376,9 @@ async function deleteImagesByIds(ids) {
   if (!bucket || !Array.isArray(ids)) return;
   for (const id of [...new Set(ids)]) {
     if (!ObjectId.isValid(id)) continue;
+    // Images may be shared by active notes, retained notes, or profile avatars.
+    if (await Entry.exists({ $or: [{ imageId: id }, { description: { $regex: '/api/images/' + id, $options: 'i' } }] }) ||
+        await User.exists({ avatarUrl: '/api/images/' + id })) continue;
     try { await bucket.delete(new ObjectId(id)); } catch (e) { /* file already deleted */ }
   }
 }
@@ -663,6 +672,8 @@ app.post('/api/bookmarks/:id', requireAuth, async (req, res) => {
     const user = await User.findById(req.user._id);
     const entryId = req.params.id;
     if (!mongoose.Types.ObjectId.isValid(entryId)) return res.status(400).json({ error: 'Invalid entry id' });
+    const visible = await Entry.exists({ _id: entryId, deletedAt: null, $or: [{ status: 'published' }, { createdBy: req.user._id }] });
+    if (!visible) return res.status(404).json({ error: 'Note not found' });
     const idx = user.bookmarks.findIndex(b => String(b) === entryId);
     if (idx === -1) user.bookmarks.push(entryId);
     else user.bookmarks.splice(idx, 1);
@@ -675,7 +686,7 @@ app.post('/api/bookmarks/:id', requireAuth, async (req, res) => {
 
 app.get('/api/bookmarks', requireAuth, async (req, res) => {
   try {
-    const user = await User.findById(req.user._id).populate('bookmarks');
+    const user = await User.findById(req.user._id).populate({ path: 'bookmarks', match: { deletedAt: null, $or: [{ status: 'published' }, { createdBy: req.user._id }] } });
     const entries = (user.bookmarks || []).filter(Boolean);
     res.json(entries.map(e => serializeEntry(e, req.user)));
   } catch (e) {
@@ -686,7 +697,7 @@ app.get('/api/bookmarks', requireAuth, async (req, res) => {
 // ---------- Category routes ----------
 app.get('/api/categories', requireAuth, async (req, res) => {
   try {
-    const categories = await Category.find().sort({ name: 1 });
+    const categories = await Category.find({ deleting: { $ne: true } }).sort({ name: 1 });
     res.json(categories);
   } catch (e) {
     res.status(500).json({ error: 'Could not load categories' });
@@ -699,6 +710,7 @@ app.post('/api/categories', requireAuth, async (req, res) => {
     if (!name) return res.status(400).json({ error: 'Category name is required' });
     if (name.length > 40) return res.status(400).json({ error: 'Category name must be 40 characters or less' });
     const existing = await Category.findOne({ name: new RegExp(`^${escapeRegExp(name)}$`, 'i') });
+    if (existing?.deleting) return res.status(409).json({ error: 'This category is being deleted. Please try again later.' });
     if (existing) return res.status(200).json(existing);
     const color = /^#[0-9A-F]{6}$/i.test(req.body.color || '') ? req.body.color : categoryColorByName(name);
     const category = await Category.create({ name, color });
@@ -708,10 +720,74 @@ app.post('/api/categories', requireAuth, async (req, res) => {
   }
 });
 
+function categoryTagQuery(name) {
+  return { tag: new RegExp(`^${escapeRegExp(name)}$`, 'i') };
+}
+function isSystemCategory(name) {
+  return CATEGORY_SEED.some(category => category.name.toLowerCase() === normalizeCategoryName(name).toLowerCase());
+}
+async function resolveNoteCategory(value) {
+  const name = normalizeCategoryName(value);
+  if (!name) return null;
+  const category = await Category.findOne({ name: new RegExp(`^${escapeRegExp(name)}$`, 'i'), deleting: { $ne: true } });
+  if (!category) {
+    const error = new Error('This category is no longer available. Select another category or Uncategorized.');
+    error.categoryError = true;
+    throw error;
+  }
+  return category;
+}
+// A delete may start after a note's initial validation. Recheck after saving so
+// concurrent saves cannot leave an association to a removed category.
+async function reconcileNoteCategory(entry, category) {
+  if (category && !await Category.exists({ _id: category._id, deleting: { $ne: true } })) {
+    await Entry.updateOne({ _id: entry._id, tag: category.name }, { $set: { tag: null } });
+  }
+}
+app.get('/api/categories/manage', requireAuth, requireRole('admin'), async (req, res) => {
+  try {
+    const categories = await Category.find().sort({ name: 1 }).lean();
+    res.json(categories.map(category => ({ ...category, isSystem: isSystemCategory(category.name) })));
+  } catch (e) {
+    res.status(500).json({ error: 'Could not load category management. Please try again.' });
+  }
+});
+app.get('/api/categories/:id/usage', requireAuth, requireRole('admin'), async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid category id' });
+    const category = await Category.findById(req.params.id);
+    if (!category) return res.status(404).json({ error: 'Category no longer exists' });
+    res.json({ noteCount: await Entry.countDocuments(categoryTagQuery(category.name)) });
+  } catch (e) {
+    res.status(500).json({ error: 'Could not check category usage. Please try again.' });
+  }
+});
+app.delete('/api/categories/:id', requireAuth, requireRole('admin'), async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid category id' });
+    const category = await Category.findById(req.params.id);
+    if (!category) return res.status(404).json({ error: 'Category no longer exists' });
+    if (isSystemCategory(category.name)) return res.status(403).json({ error: 'System categories cannot be deleted' });
+    const noteCount = await Entry.countDocuments(categoryTagQuery(category.name));
+    if (req.body?.confirmed !== true || req.body.noteCount !== noteCount) {
+      return res.status(409).json({ error: 'Category usage changed. Review the current note count and confirm again.', noteCount });
+    }
+    // Mark first, detach every association (including drafts and Bin), then remove.
+    // A failed cleanup can be retried from Manage Categories without losing notes.
+    await Category.updateOne({ _id: category._id }, { $set: { deleting: true } });
+    await Entry.updateMany(categoryTagQuery(category.name), { $set: { tag: null } });
+    await Category.deleteOne({ _id: category._id });
+    await syncEntriesJsonFile();
+    res.json({ ok: true, noteCount });
+  } catch (e) {
+    res.status(500).json({ error: 'Could not finish deleting the category. Your notes are safe. Please retry from Manage Categories.' });
+  }
+});
+
 // Returns distinct authors of published notes (for gallery filter)
 app.get('/api/authors', requireAuth, async (req, res) => {
   try {
-    const entries = await Entry.find({ status: 'published' }).sort({ pinned: -1, pinnedAt: -1, updatedAt: -1 }).populate('createdBy', 'name _id').lean();
+    const entries = await Entry.find({ status: 'published', deletedAt: null }).sort({ pinned: -1, pinnedAt: -1, updatedAt: -1 }).populate('createdBy', 'name _id').lean();
     const seen = new Map();
     entries.forEach(e => { if (e.createdBy) seen.set(String(e.createdBy._id), e.createdBy.name); });
     res.json([...seen.entries()].map(([_id, name]) => ({ _id, name })));
@@ -724,7 +800,7 @@ app.get('/api/authors', requireAuth, async (req, res) => {
 // Gallery: published notes only — drafts are private and never shown here.
 app.get('/api/entries', requireAuth, async (req, res) => {
   try {
-    const entries = await Entry.find({ status: 'published' }).sort({ pinned: -1, pinnedAt: -1, updatedAt: -1 }).populate('createdBy', 'name email role avatarUrl');
+    const entries = await Entry.find({ status: 'published', deletedAt: null }).sort({ pinned: -1, pinnedAt: -1, updatedAt: -1 }).populate('createdBy', 'name email role avatarUrl');
     res.json(entries.map((entry) => serializeEntry(entry, req.user)));
   } catch (e) {
     res.status(500).json({ error: 'Could not load notes' });
@@ -734,12 +810,63 @@ app.get('/api/entries', requireAuth, async (req, res) => {
 // Drafts: only the current user's own drafts — fully private to the creator.
 app.get('/api/drafts', requireAuth, async (req, res) => {
   try {
-    const entries = await Entry.find({ status: 'draft', createdBy: req.user._id }).sort({ updatedAt: -1 }).populate('createdBy', 'name email role avatarUrl');
+    const entries = await Entry.find({ status: 'draft', createdBy: req.user._id, deletedAt: null }).sort({ updatedAt: -1 }).populate('createdBy', 'name email role avatarUrl');
     res.json(entries.map((entry) => serializeEntry(entry, req.user)));
   } catch (e) {
     res.status(500).json({ error: 'Could not load drafts' });
   }
 });
+
+// Owners see their own bin; admins also see published notes and legacy notes.
+function binAccess(user) {
+  return user.role === 'admin'
+    ? { $or: [{ createdBy: user._id }, { status: 'published' }, { createdBy: null }] }
+    : { createdBy: user._id };
+}
+app.get('/api/bin', requireAuth, async (req, res) => {
+  try {
+    const entries = await Entry.find({ ...binAccess(req.user), deletedAt: { $ne: null }, purgeAt: { $gt: new Date() } })
+      .sort({ deletedAt: -1 }).populate('createdBy', 'name email role avatarUrl');
+    res.json(entries.map(entry => serializeEntry(entry, req.user)));
+  } catch (e) {
+    res.status(500).json({ error: 'Could not load bin' });
+  }
+});
+app.post('/api/bin/:id/restore', requireAuth, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid note id' });
+    // Atomic condition prevents restoring an expired note or racing the cleanup worker.
+    const entry = await Entry.findOneAndUpdate({ _id: req.params.id, ...binAccess(req.user), deletedAt: { $ne: null }, purgeAt: { $gt: new Date() } },
+      { $set: { deletedAt: null, purgeAt: null } }, { new: true });
+    if (!entry) return res.status(404).json({ error: 'Note not found or retention period expired' });
+    await syncEntriesJsonFile();
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: 'Could not restore note' });
+  }
+});
+
+let binCleanupRunning = false;
+async function purgeExpiredBin() {
+  if (binCleanupRunning) return;
+  binCleanupRunning = true;
+  let changed = false;
+  try {
+    // Conditional deletion is safe across multiple server processes and concurrent restores.
+    while (true) {
+      const entry = await Entry.findOneAndDelete({ deletedAt: { $ne: null }, purgeAt: { $lte: new Date() } });
+      if (!entry) break;
+      changed = true;
+      await User.updateMany({ bookmarks: entry._id }, { $pull: { bookmarks: entry._id } });
+      await deleteImagesByIds(imageIdsFromEntry(entry));
+    }
+  } catch (e) {
+    console.error('  Bin cleanup failed:', e.message);
+  } finally {
+    if (changed) await syncEntriesJsonFile();
+    binCleanupRunning = false;
+  }
+}
 
 app.get('/api/entries/export/json', requireAuth, requireRole('admin'), async (req, res) => {
   try {
@@ -753,14 +880,12 @@ app.get('/api/entries/export/json', requireAuth, requireRole('admin'), async (re
 app.post('/api/entries', requireAuth, async (req, res) => {
   try {
     const title = normalizeName(req.body.title);
-    const tag = normalizeCategoryName(req.body.tag || 'General');
+    const category = await resolveNoteCategory(req.body.tag === undefined ? 'General' : req.body.tag);
+    const tag = category?.name || null;
     const description = stripDangerousHtml(req.body.description);
     const status = req.body.status === 'draft' ? 'draft' : 'published';
     if (!title) return res.status(400).json({ error: 'Title is required' });
     if (!plainTextFromHtml(description) && !/<img\b/i.test(description)) return res.status(400).json({ error: 'Description is required' });
-
-    const existingCategory = await Category.findOne({ name: new RegExp(`^${escapeRegExp(tag)}$`, 'i') });
-    if (!existingCategory) await Category.create({ name: tag, color: categoryColorByName(tag) });
 
     const entry = await Entry.create({
       title,
@@ -771,10 +896,12 @@ app.post('/api/entries', requireAuth, async (req, res) => {
       createdBy: req.user._id,
       publishedAt: status === 'published' ? new Date() : null,
     });
+    await reconcileNoteCategory(entry, category);
     await syncEntriesJsonFile();
     const full = await Entry.findById(entry._id).populate('createdBy', 'name email role avatarUrl');
     res.status(201).json(serializeEntry(full, req.user));
   } catch (e) {
+    if (e.categoryError) return res.status(409).json({ error: e.message });
     console.error('  POST /api/entries failed:', e.message);
     res.status(400).json({ error: 'Could not create note' });
   }
@@ -783,20 +910,18 @@ app.post('/api/entries', requireAuth, async (req, res) => {
 app.put('/api/entries/:id', requireAuth, async (req, res) => {
   try {
     const existing = await Entry.findById(req.params.id);
-    if (!existing) return res.status(404).json({ error: 'Note not found' });
+    if (!existing || existing.deletedAt) return res.status(404).json({ error: 'Note not found' });
     if (!canEditEntry(req.user, existing)) return res.status(403).json({ error: 'You do not have permission to edit this note' });
 
     const oldImageIds = imageIdsFromEntry(existing);
     const title = normalizeName(req.body.title);
-    const tag = normalizeCategoryName(req.body.tag || existing.tag || 'General');
+    const category = await resolveNoteCategory(req.body.tag === undefined ? existing.tag : req.body.tag);
+    const tag = category?.name || null;
     const description = stripDangerousHtml(req.body.description);
     // Once published, can never revert to draft
     const nextStatus = existing.status === 'published' ? 'published' : (req.body.status === 'draft' ? 'draft' : 'published');
     if (!title) return res.status(400).json({ error: 'Title is required' });
     if (!plainTextFromHtml(description) && !/<img\b/i.test(description)) return res.status(400).json({ error: 'Description is required' });
-
-    const existingCategory = await Category.findOne({ name: new RegExp(`^${escapeRegExp(tag)}$`, 'i') });
-    if (!existingCategory) await Category.create({ name: tag, color: categoryColorByName(tag) });
 
     existing.title = title;
     existing.tag = tag;
@@ -805,6 +930,7 @@ app.put('/api/entries/:id', requireAuth, async (req, res) => {
     existing.draft = nextStatus === 'draft';
     if (nextStatus === 'published' && !existing.publishedAt) existing.publishedAt = new Date();
     await existing.save();
+    await reconcileNoteCategory(existing, category);
 
     const newImageIds = imageIdsFromEntry(existing);
     await deleteImagesByIds(oldImageIds.filter((id) => !newImageIds.includes(id)));
@@ -812,6 +938,7 @@ app.put('/api/entries/:id', requireAuth, async (req, res) => {
     const full = await Entry.findById(existing._id).populate('createdBy', 'name email role avatarUrl');
     res.json(serializeEntry(full, req.user));
   } catch (e) {
+    if (e.categoryError) return res.status(409).json({ error: e.message });
     console.error('  PUT /api/entries failed:', e.message);
     res.status(400).json({ error: 'Could not update note' });
   }
@@ -820,10 +947,10 @@ app.put('/api/entries/:id', requireAuth, async (req, res) => {
 app.delete('/api/entries/:id', requireAuth, async (req, res) => {
   try {
     const entry = await Entry.findById(req.params.id);
-    if (!entry) return res.status(404).json({ error: 'Note not found' });
+    if (!entry || entry.deletedAt) return res.status(404).json({ error: 'Note not found' });
     if (!canDeleteEntry(req.user, entry)) return res.status(403).json({ error: 'You do not have permission to delete this note' });
-    await Entry.findByIdAndDelete(req.params.id);
-    await deleteImagesByIds(imageIdsFromEntry(entry));
+    const deletedAt = new Date();
+    await Entry.updateOne({ _id: entry._id, deletedAt: null }, { $set: { deletedAt, purgeAt: new Date(deletedAt.getTime() + BIN_RETENTION_MS) } });
     await syncEntriesJsonFile();
     res.json({ ok: true });
   } catch (e) {
@@ -834,7 +961,7 @@ app.delete('/api/entries/:id', requireAuth, async (req, res) => {
 app.post('/api/entries/:id/pin', requireAuth, async (req, res) => {
   try {
     const entry = await Entry.findById(req.params.id);
-    if (!entry) return res.status(404).json({ error: 'Note not found' });
+    if (!entry || entry.deletedAt) return res.status(404).json({ error: 'Note not found' });
     if (req.user.role !== 'admin' && String(entry.createdBy) !== String(req.user._id)) {
       return res.status(403).json({ error: 'You cannot pin this note' });
     }
@@ -886,7 +1013,7 @@ app.get('/api/images/:id', async (req, res) => {
 // ---------- Admin routes ----------
 app.get('/api/admin/users', requireAuth, requireRole('admin'), async (req, res) => {
   const users = await User.find().sort({ createdAt: -1 }).lean();
-  const counts = await Entry.aggregate([{ $group: { _id: '$createdBy', count: { $sum: 1 } } }]);
+  const counts = await Entry.aggregate([{ $match: { deletedAt: null } }, { $group: { _id: '$createdBy', count: { $sum: 1 } } }]);
   const countMap = new Map(counts.map((row) => [String(row._id), row.count]));
   res.json(users.map((u) => ({ ...publicUser(u), noteCount: countMap.get(String(u._id)) || 0 })));
 });
@@ -897,7 +1024,7 @@ app.get('/api/admin/users/:id', requireAuth, requireRole('admin'), async (req, r
   // Drafts are private to their creator — only show this user's drafts to the admin if it's their own account.
   const isSelf = String(user._id) === String(req.user._id);
   const noteQuery = isSelf ? { createdBy: user._id } : { createdBy: user._id, status: 'published' };
-  const notes = await Entry.find(noteQuery).sort({ updatedAt: -1 }).populate('createdBy', 'name email role avatarUrl');
+  const notes = await Entry.find({ ...noteQuery, deletedAt: null }).sort({ updatedAt: -1 }).populate('createdBy', 'name email role avatarUrl');
   res.json({ user: publicUser(user), notes: notes.map((entry) => serializeEntry(entry, req.user)) });
 });
 
@@ -946,11 +1073,6 @@ async function seedCategories() {
   for (const category of CATEGORY_SEED) {
     await Category.updateOne({ name: category.name }, { $setOnInsert: category }, { upsert: true });
   }
-}
-// Remove the old starter notes that had no author (they showed up as "By System").
-async function removeSystemNotes() {
-  const result = await Entry.deleteMany({ $or: [{ createdBy: null }, { createdBy: { $exists: false } }] });
-  if (result.deletedCount) console.log(`  Removed ${result.deletedCount} system-authored note(s).`);
 }
 async function ensureAdminUser() {
   if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
@@ -1046,7 +1168,8 @@ mongoose.connect(MONGODB_URI)
     bucket = new GridFSBucket(mongoose.connection.db, { bucketName: 'images' });
     await seedCategories();
     await ensureAdminUser();
-    await removeSystemNotes();
+    await purgeExpiredBin();
+    setInterval(purgeExpiredBin, 60 * 1000).unref();
     await ensureCategoriesForExistingEntries();
     await syncEntriesJsonFile();
     app.listen(PORT, () => console.log(`  Interscale Playbook running on http://localhost:${PORT}\n`));
